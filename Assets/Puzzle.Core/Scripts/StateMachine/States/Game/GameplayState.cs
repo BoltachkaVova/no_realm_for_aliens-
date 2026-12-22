@@ -1,0 +1,118 @@
+﻿using Cysharp.Threading.Tasks;
+using Puzzle.Core.Scripts.Game;
+using Puzzle.Core.Scripts.Game.Level;
+using Puzzle.Core.Scripts.Services;
+using Puzzle.Core.Scripts.UI;
+using Puzzle.Core.Scripts.UI.Game;
+using Puzzle.Core.Scripts.UI.Loading;
+using UnityEngine.InputSystem;
+
+namespace Puzzle.Core.Scripts.StateMachine.States.Game
+{
+    public class GameplayState : IState, ITickableState
+    {
+        private readonly StateMachine _stateMachine;
+        private readonly SessionHolder _sessionHolder;
+        private readonly PauseService _pauseService;
+        private readonly LoadingWindow _loadingWindow;
+
+        private bool _isPaused;
+        private bool _isRestartRequested;
+
+        private LevelController _levelController;
+        private GameUI _gameUI;
+
+        public GameplayState(StateMachine stateMachine,
+            SessionHolder sessionHolder,
+            PauseService pauseService, 
+            LoadingWindow loadingWindow)
+        {
+            _stateMachine = stateMachine;
+            _sessionHolder = sessionHolder;
+            _pauseService = pauseService;
+            _loadingWindow = loadingWindow;
+        }
+
+        public UniTask Enter()
+        {
+            var session = _sessionHolder.Get<GameSession>();
+            _levelController = session.LevelController;
+
+            _gameUI = session.GameUI;
+            _isRestartRequested = false;
+            _gameUI.RestartConfirmed += OnRestartConfirmed;
+
+            _isPaused = _pauseService.IsPaused;
+            _pauseService.PauseChanged += OnPausedGame;
+
+            _levelController.WinLevel += OnWin;
+            _levelController.LoseLevel += OnLose;
+            return UniTask.CompletedTask;
+        }
+
+
+        public void Tick()
+        {
+            if (_isPaused || _isRestartRequested) return;
+#if UNITY_EDITOR
+            if (Keyboard.current.wKey.wasPressedThisFrame) OnWin();
+            if (Keyboard.current.lKey.wasPressedThisFrame) OnLose();
+
+            if (Keyboard.current.rKey.wasPressedThisFrame)
+                _stateMachine.Enter<LoadGameSceneState>();
+#endif
+        }
+
+        public UniTask Exit()
+        {
+            _levelController.WinLevel -= OnWin;
+            _levelController.LoseLevel -= OnLose;
+
+            _pauseService.PauseChanged -= OnPausedGame;
+            _gameUI.RestartConfirmed -= OnRestartConfirmed;
+
+            _levelController = null;
+            _gameUI = null;
+            return UniTask.CompletedTask;
+        }
+
+
+        private void OnPausedGame(bool isOn) => _isPaused = isOn;
+
+        private void OnWin()
+        {
+            if (_isRestartRequested) return;
+            _stateMachine.Enter<ResultState, bool>(true);
+        }
+
+        private void OnLose()
+        {
+            if (_isRestartRequested) return;
+            _stateMachine.Enter<ResultState, bool>(false);
+        }
+
+        private void OnRestartConfirmed()
+        {
+            if (_isRestartRequested)
+                return;
+
+            RestartLevelAsync().Forget();
+        }
+
+        private async UniTask RestartLevelAsync()
+        {
+            _isRestartRequested = true;
+            try
+            {
+                _loadingWindow.Loading();
+               // todo remove one hp
+                await _levelController.RestartLevel();
+                await _loadingWindow.Complete();
+            }
+            finally
+            {
+                _isRestartRequested = false;
+            }
+        }
+    }
+}

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7af04e46854a1e9c92b7e3915bcd21, type: 3}
+  m_Name: GameFlowConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Puzzle.Core.Scripts.Configs.GameFlowConfig
+  hasLobby: 0
+  lobbyFromLevel: 2
+  openLobbyWhenUnlocked: 1
+  returnToLobbyAfterLevel: 0
