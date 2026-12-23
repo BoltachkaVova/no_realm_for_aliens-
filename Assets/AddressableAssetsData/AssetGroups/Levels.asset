@@ -15,22 +15,17 @@ MonoBehaviour:
   m_GroupName: Levels
   m_GUID: bf9379b1b21df7f40b557c830c23356f
   m_SerializeEntries:
-  - m_GUID: 61acd9f2a5497e24fbc2d6eaf9054364
+  - m_GUID: 386c482d88f4b164ef36ff5153a95dfd
     m_Address: Level_2
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 853d144999460a643bb482fe5670f93f
-    m_Address: LoopData
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: b8fd8e6684a319a47892fcdd2cf3c265
+  - m_GUID: 063e7312ffbca82a19cf57f9ca0ee232
     m_Address: Level_3
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d22c9cca9d8e76a448d661ef06283597
+  - m_GUID: 581e8bc3076ec4bcc6a8576cd7f3d463
     m_Address: Level_1
     m_ReadOnly: 0
     m_SerializedLabels: []

@@ -1,0 +1,129 @@
+﻿using System.IO;
+using System.Linq;
+using TowerDefence.Scripts.Game.Configs;
+using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Settings;
+using UnityEngine;
+
+namespace TowerDefence.Scripts.Editor.Levels
+{
+    public static class LevelsAddressables
+    {
+        public const string GroupName = "Levels";
+        public const string LevelsFolder = "Assets/TowerDefence/Levels";
+        private const string LevelsConfigPath = "Assets/TowerDefence/Resources/GameConfigs/LevelsConfig.asset";
+        private const string LevelPrefix = "Level_";
+
+        public static int GetNextLevelNumber()
+        {
+            return GetLevelPaths().Select(GetNumber).DefaultIfEmpty(0).Max() + 1;
+        }
+
+        [MenuItem("Tools/Tower Defence/Levels/Create Next Level")]
+        public static void CreateNextLevel()
+        {
+            Directory.CreateDirectory(LevelsFolder);
+
+            var path = $"{LevelsFolder}/{LevelPrefix}{GetNextLevelNumber()}.asset";
+            var level = ScriptableObject.CreateInstance<LevelConfig>();
+            AssetDatabase.CreateAsset(level, path);
+
+            Register(path);
+            AssetDatabase.SaveAssets();
+
+            Selection.activeObject = level;
+            EditorGUIUtility.PingObject(level);
+            Debug.Log($"[Levels] Created {path}");
+        }
+
+        [MenuItem("Tools/Tower Defence/Levels/Register All Levels")]
+        public static void RegisterAll()
+        {
+            var count = GetLevelPaths().OrderBy(GetNumber).Count(Register);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Levels] Registered {count} levels in group \"{GroupName}\" and LevelsConfig");
+        }
+
+        private static string[] GetLevelPaths()
+        {
+            if (!Directory.Exists(LevelsFolder))
+                return new string[0];
+
+            return Directory.GetFiles(LevelsFolder, $"{LevelPrefix}*.asset")
+                .Select(file => file.Replace('\\', '/'))
+                .ToArray();
+        }
+
+        private static int GetNumber(string path)
+        {
+            var name = Path.GetFileNameWithoutExtension(path);
+            return int.TryParse(name.Substring(LevelPrefix.Length), out var number) ? number : 0;
+        }
+
+        private static bool Register(string assetPath)
+        {
+            var guid = AssetDatabase.AssetPathToGUID(assetPath);
+            if (string.IsNullOrEmpty(guid))
+            {
+                Debug.LogError($"[Levels] Asset not imported: {assetPath}");
+                return false;
+            }
+
+            return AddToAddressables(guid, Path.GetFileNameWithoutExtension(assetPath))
+                   && AddToLevelsConfig(guid);
+        }
+
+        private static bool AddToAddressables(string guid, string address)
+        {
+            var settings = AddressableAssetSettingsDefaultObject.Settings;
+            if (settings == null)
+            {
+                Debug.LogError("[Levels] Addressables settings not found");
+                return false;
+            }
+
+            var group = settings.FindGroup(GroupName);
+            if (group == null)
+            {
+                Debug.LogError($"[Levels] Addressables group \"{GroupName}\" not found");
+                return false;
+            }
+
+            var entry = settings.CreateOrMoveEntry(guid, group, false, false);
+            entry.SetAddress(address, false);
+            settings.SetDirty(AddressableAssetSettings.ModificationEvent.EntryMoved, entry, true, true);
+            return true;
+        }
+
+        private static bool AddToLevelsConfig(string guid)
+        {
+            var config = AssetDatabase.LoadAssetAtPath<LevelsConfig>(LevelsConfigPath);
+            if (config == null)
+            {
+                Debug.LogError($"[Levels] LevelsConfig not found: {LevelsConfigPath}");
+                return false;
+            }
+
+            var serialized = new SerializedObject(config);
+            var levels = serialized.FindProperty("levels");
+            for (var i = 0; i < levels.arraySize; i++)
+            {
+                if (GetGuidProperty(levels, i).stringValue == guid)
+                    return true;
+            }
+
+            levels.arraySize++;
+            GetGuidProperty(levels, levels.arraySize - 1).stringValue = guid;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(config);
+            return true;
+        }
+
+        private static SerializedProperty GetGuidProperty(SerializedProperty levels, int index)
+        {
+            return levels.GetArrayElementAtIndex(index).FindPropertyRelative("m_AssetGUID");
+        }
+    }
+}
