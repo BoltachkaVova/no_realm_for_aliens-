@@ -14,7 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: GamePrefabs
   m_GUID: 4d5dd779ed4cbf342b349a58091d340b
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 10bcff11fd144b94394bbabc00c49f4d
+    m_Address: HeroCell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 74cab574e585a5d40a9bec398846b445
+    m_Address: AltarCell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 909a79fa9c3fcb84991e6523d165dbec
+    m_Address: Level-0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 0dd7aac878c8a93408b54a1a66d9b15f, type: 2}
   m_SchemaSet:

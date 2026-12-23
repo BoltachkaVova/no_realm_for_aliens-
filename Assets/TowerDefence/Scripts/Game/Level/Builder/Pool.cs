@@ -1,50 +1,142 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Configs;
 using TowerDefence.Scripts.Game.Level.Base;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace TowerDefence.Scripts.Game.Level.Builder
 {
-    public class Pool
+    public class Pool : IDisposable
     {
-        private readonly PrefabsConfig _prefabsConfig;
-        
-        private readonly Transform _transform;
-        private List<BasePoolObject> _usedPoolObjects = new List<BasePoolObject>();
+        private readonly Transform _poolRoot;
 
-        public Pool(PrefabsConfig prefabsConfig, Transform transform)
+        private readonly Dictionary<string, Stack<BasePoolObject>>
+            _available = new();
+
+        private readonly Dictionary<BasePoolObject, string>
+            _used = new();
+
+        private readonly List<AsyncOperationHandle<GameObject>>
+            _handles = new();
+
+        private bool _disposed;
+
+        public Pool(Transform poolRoot)
         {
-            _prefabsConfig = prefabsConfig;
-            _transform = transform;
+            _poolRoot = poolRoot;
         }
 
-        private async UniTask<T> InstantiateAsync<T>(AssetReference reference,
+        public async UniTask<T> GetAsync<T>(
+            AssetReferenceGameObject reference,
             Transform parent) where T : BasePoolObject
         {
-            var handle = reference.InstantiateAsync(parent);
-            await handle.Task;
+            if (_disposed)
+                throw new ObjectDisposedException(nameof(Pool));
 
-            var gameObject = handle.Result;
-            gameObject.SetActive(false);
-            var component = gameObject.GetComponent<T>();
+            var key = reference.AssetGUID;
 
-            return component;
-        }
-
-        public void ReturnAll()
-        {
-            foreach (var poolObject in _usedPoolObjects)
+            if (!_available.TryGetValue(key, out var stack))
             {
-                poolObject.ReturnToPool();
-
-                var transform = poolObject.transform;
-                transform.SetParent(_transform);
-                transform.position = Vector3.zero;
+                stack = new Stack<BasePoolObject>();
+                _available.Add(key, stack);
             }
 
-            _usedPoolObjects.Clear();
+            T instance;
+
+            if (stack.Count > 0)
+            {
+                instance = (T)stack.Pop();
+            }
+            else
+            {
+                instance = await InstantiateAsync<T>(reference);
+            }
+
+            instance.transform.SetParent(parent, false);
+
+            _used.Add(instance, key);
+
+            return instance;
+        }
+
+        public void Return(BasePoolObject instance)
+        {
+            if (!_used.Remove(instance, out var key))
+                return;
+
+            instance.ReturnToPool();
+
+            var transform = instance.transform;
+
+            transform.SetParent(_poolRoot, false);
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
+            transform.localScale = Vector3.one;
+
+            _available[key].Push(instance);
+        }
+        
+        private async UniTask<T> InstantiateAsync<T>(
+            AssetReferenceGameObject reference) where T : BasePoolObject
+        {
+            var handle = Addressables.InstantiateAsync(
+                reference.RuntimeKey,
+                _poolRoot);
+
+            try
+            {
+                await handle.Task;
+
+                if (_disposed)
+                    throw new ObjectDisposedException(nameof(Pool));
+
+                if (handle.Status != AsyncOperationStatus.Succeeded)
+                    throw handle.OperationException;
+
+                var instance = handle.Result;
+                instance.SetActive(false);
+
+                if (!instance.TryGetComponent<T>(out var component))
+                {
+                    throw new InvalidOperationException(
+                        $"Prefab {instance.name} has no {typeof(T).Name}");
+                }
+
+                _handles.Add(handle);
+
+                return component;
+            }
+            catch
+            {
+                if (handle.IsValid())
+                    Addressables.Release(handle);
+
+                throw;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+
+            _disposed = true;
+
+            foreach (var instance in new List<BasePoolObject>(_used.Keys))
+                Return(instance);
+
+            foreach (var handle in _handles)
+            {
+                if (handle.IsValid())
+                    Addressables.ReleaseInstance(handle);
+            }
+
+            _handles.Clear();
+            _available.Clear();
+            _used.Clear();
         }
     }
 }

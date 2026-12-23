@@ -12,3 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5ce0e609503413ebd17e7a5b039c528, type: 3}
   m_Name: PrefabsConfig
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Configs.PrefabsConfig
+  heroesCellPrefab:
+    m_AssetGUID: 10bcff11fd144b94394bbabc00c49f4d
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  altarCellPrefab:
+    m_AssetGUID: 74cab574e585a5d40a9bec398846b445
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0

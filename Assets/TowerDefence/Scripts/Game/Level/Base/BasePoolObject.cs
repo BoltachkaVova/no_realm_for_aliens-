@@ -16,7 +16,6 @@ namespace TowerDefence.Scripts.Game.Level.Base
         {
             IsUsed = false;
             gameObject.SetActive(false);
-            transform.localPosition = Vector3.zero;
         }
     }
 }

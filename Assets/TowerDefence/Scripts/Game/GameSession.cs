@@ -31,7 +31,7 @@ namespace TowerDefence.Scripts.Game
         {
             Loop.Clear();
             GameUI.Unbind();
-            _pool.ReturnAll();
+            _pool.Dispose();
             _popupsLoader.ReleaseAll();
         }
     }
