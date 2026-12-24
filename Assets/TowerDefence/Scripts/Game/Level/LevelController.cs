@@ -1,8 +1,12 @@
 ﻿using System;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Configs;
+using TowerDefence.Scripts.Game.Configs.Levels;
+using TowerDefence.Scripts.Game.Level.Altars;
 using TowerDefence.Scripts.Game.Level.Base;
 using TowerDefence.Scripts.Game.Level.Grid;
+using TowerDefence.Scripts.Game.Level.Rounds;
+using TowerDefence.Scripts.Game.Level.Statues;
 using UnityEngine;
 
 namespace TowerDefence.Scripts.Game.Level
@@ -11,6 +15,9 @@ namespace TowerDefence.Scripts.Game.Level
     {
         private readonly Builder.Builder _builder;
         private readonly GridController _gridController;
+        private readonly AltarsController _altarsController;
+        private readonly StatuesController _statuesController;
+        private readonly RoundsController _rounds;
         private readonly Transform _levelRoot;
 
         private LevelConfig _levelConfig;
@@ -25,10 +32,16 @@ namespace TowerDefence.Scripts.Game.Level
         public LevelController(
             Builder.Builder builder,
             GridController gridController,
+            AltarsController altarsController,
+            StatuesController statuesController,
+            RoundsController rounds,
             Transform levelRoot)
         {
             _builder = builder;
             _gridController = gridController;
+            _altarsController = altarsController;
+            _statuesController = statuesController;
+            _rounds = rounds;
             _levelRoot = levelRoot;
         }
 
@@ -79,6 +92,9 @@ namespace TowerDefence.Scripts.Game.Level
 
         private async UniTask SetupGrid()
         {
+            _statuesController.Clear();
+            _rounds.Reset();
+            
             if (_levelView.CellsRoot == null)
                 throw new InvalidOperationException(
                     $"CellsRoot is missing in {_levelView.name}");
@@ -87,6 +103,8 @@ namespace TowerDefence.Scripts.Game.Level
                 _levelConfig.GridSettings,
                 _levelConfig.ViewSettings.cellsViewSettings,
                 _levelView.CellsRoot);
+            
+            _altarsController.RecalculateEnergy();
         }
 
         public async UniTask RestartLevel()
@@ -123,6 +141,7 @@ namespace TowerDefence.Scripts.Game.Level
 
         private void ClearLevel()
         {
+            _statuesController.Clear();
             _gridController.Clear();
 
             if (_levelView != null)

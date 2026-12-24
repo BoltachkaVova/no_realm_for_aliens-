@@ -1,6 +1,7 @@
 using System;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Configs;
+using TowerDefence.Scripts.Game.Configs.Levels;
 using TowerDefence.Scripts.Services;
 using TowerDefence.Scripts.Services.Audio;
 using TowerDefence.Scripts.Services.Configs;
@@ -25,9 +26,10 @@ namespace TowerDefence.Scripts
         [SerializeField] private AudioSource soundsSource;
         [SerializeField] private LoadingWindow loadingWindow;
 
-        [Header("Configs")] [SerializeField] private AudioConfig audioConfig;
+        [Header("Configs")] 
+        [SerializeField] private AudioConfig audioConfig;
         [SerializeField] private GameFlowConfig gameFlowConfig;
-        [SerializeField] private LevelsConfig levelsConfig;
+        [SerializeField] private LevelsCatalogConfig levelsCatalogConfig;
 
         private StateMachine.StateMachine _stateMachine;
         private InternetConnectionService _internetConnection;
@@ -42,7 +44,7 @@ namespace TowerDefence.Scripts
 
             var saveSystem = new SaveSystemPlayerPrefs();
             var sceneLoader = new ScenesLoader();
-            var levelLoader = new LevelLoader(levelsConfig);
+            var levelLoader = new LevelLoader(levelsCatalogConfig);
             var gameFlow = new GameFlow(_stateMachine, gameFlowConfig, saveSystem);
 
             var audioService = new AudioService(saveSystem, audioConfig,
@@ -51,7 +53,7 @@ namespace TowerDefence.Scripts
             var pauseService = new PauseService();
 
             var sessionHolder = new SessionHolder();
-            var levelProgress = new LevelProgress(saveSystem, levelsConfig.Count);
+            var levelProgress = new LevelProgress(saveSystem, levelsCatalogConfig.Count);
 
             _stateMachine.Register(new BootstrapState(gameFlow, loadingWindow,
                 new SaveLoadTask(saveSystem),

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7eb827ae5e5e4ba3b901bb13bb2b2769, type: 3}
+  m_Name: Statue_Warrior
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Statues.StatueConfig
+  id: warrior
+  levels:
+  - Prefab:
+      m_AssetGUID: 5e1dddeb70416dc4e9eba8f469a40923
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    EnergyToSpawn: 100

@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
-namespace TowerDefence.Scripts.Game.Configs
+namespace TowerDefence.Scripts.Game.Configs.Levels
 {
     [CreateAssetMenu(fileName = "Level_", menuName = "Configs/Levels/LevelConfig", order = 0)]
     public class LevelConfig : ScriptableObject
@@ -27,6 +27,8 @@ namespace TowerDefence.Scripts.Game.Configs
         public Sprite Background;
         public Sprite Icon;
         
+        public AssetReferenceGameObject obstaclePrefab;
+        
         [Header("Layout")]
         [Range(0f, 0.2f)] public float LeftPadding = 0.015f;
         public Vector2 CellSize = Vector2.one;
@@ -50,10 +52,30 @@ namespace TowerDefence.Scripts.Game.Configs
     [Serializable]
     public class RowSettings
     {
-        public CellType[] Cells =
+        public CellSettings[] Cells =
         {
-            CellType.Altar, CellType.Hero, CellType.Hero, CellType.Hero, CellType.Hero
+            new CellSettings(CellType.Altar), new CellSettings(CellType.Hero),
+            new CellSettings(CellType.Hero), new CellSettings(CellType.Hero),
+            new CellSettings(CellType.Hero)
         };
+    }
+
+    [Serializable]
+    public class CellSettings
+    {
+        public CellType Type;
+        [Min(0)] public int BreakPrice;
+        public string AltarId;
+        [Min(1)] public int AltarLevel = 1;
+
+        public bool HasAltar => Type == CellType.Altar && !string.IsNullOrEmpty(AltarId);
+
+        public CellSettings() { }
+
+        public CellSettings(CellType type)
+        {
+            Type = type;
+        }
     }
     
     public enum CellType

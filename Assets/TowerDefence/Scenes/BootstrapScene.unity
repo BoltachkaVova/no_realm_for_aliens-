@@ -818,7 +818,7 @@ MonoBehaviour:
   loadingWindow: {fileID: 409024491}
   audioConfig: {fileID: 11400000, guid: d1b7afe09f3bb1a4d9f689b213c76387, type: 2}
   gameFlowConfig: {fileID: 11400000, guid: 8a327b4f2b95a5d4c98d10802c2d2878, type: 2}
-  levelsConfig: {fileID: 11400000, guid: dcf3043fab9fb3f71bd1aa1c2d17cecc, type: 2}
+  levelsCatalogConfig: {fileID: 11400000, guid: dcf3043fab9fb3f71bd1aa1c2d17cecc, type: 2}
 --- !u!4 &1727503046
 Transform:
   m_ObjectHideFlags: 0

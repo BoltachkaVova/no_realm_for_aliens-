@@ -1,6 +1,7 @@
 ﻿using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game;
 using TowerDefence.Scripts.Game.Level;
+using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Loop;
 using TowerDefence.Scripts.Services;
 using TowerDefence.Scripts.UI;
@@ -24,6 +25,7 @@ namespace TowerDefence.Scripts.StateMachine.States.Game
         private LevelController _levelController;
         private GameUI _gameUI;
         private GameLoop _loop;
+        private RoundsController _rounds;
 
         public GameplayState(StateMachine stateMachine,
             SessionHolder sessionHolder,
@@ -41,6 +43,7 @@ namespace TowerDefence.Scripts.StateMachine.States.Game
             var session = _sessionHolder.Get<GameSession>();
             _levelController = session.LevelController;
             _loop = session.Loop;
+            _rounds = session.Rounds;
 
             _gameUI = session.GameUI;
             _isRestartRequested = false;
@@ -64,6 +67,9 @@ namespace TowerDefence.Scripts.StateMachine.States.Game
 
             if (Keyboard.current.rKey.wasPressedThisFrame)
                 _stateMachine.Enter<LoadGameSceneState>();
+
+            if (Keyboard.current.sKey.wasPressedThisFrame) _rounds?.StartRound();
+            if (Keyboard.current.fKey.wasPressedThisFrame) _rounds?.FinishRound();
 #endif
             _loop?.Tick(Time.deltaTime);
         }
@@ -85,6 +91,7 @@ namespace TowerDefence.Scripts.StateMachine.States.Game
             _levelController = null;
             _gameUI = null;
             _loop = null;
+            _rounds = null;
             return UniTask.CompletedTask;
         }
 

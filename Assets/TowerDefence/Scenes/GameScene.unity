@@ -289,6 +289,8 @@ MonoBehaviour:
   builderConfig: {fileID: 11400000, guid: 6b7bcc5a01e969d479e6185cab5322de, type: 2}
   popupScenariosConfig: {fileID: 11400000, guid: d91de041dbd2489429b5bd6e4a2fd1d2, type: 2}
   addressablePopupsConfig: {fileID: 11400000, guid: eab7351a0d6192d4080d6f79ede92941, type: 2}
+  altarCatalogConfig: {fileID: 11400000, guid: 6884cd6019fc89e4b81c3a205c10d0b4, type: 2}
+  statueCatalogConfig: {fileID: 11400000, guid: a6d6e071c600534418d4daa9d10aec93, type: 2}
 --- !u!1 &266875876
 GameObject:
   m_ObjectHideFlags: 0

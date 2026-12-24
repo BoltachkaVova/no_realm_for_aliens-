@@ -14,13 +14,13 @@ namespace TowerDefence.Scripts.Game.Level.Builder
         private readonly Transform _poolRoot;
 
         private readonly Dictionary<string, Stack<BasePoolObject>>
-            _available = new();
+            _available = new Dictionary<string, Stack<BasePoolObject>>();
 
         private readonly Dictionary<BasePoolObject, string>
-            _used = new();
+            _used = new Dictionary<BasePoolObject, string>();
 
         private readonly List<AsyncOperationHandle<GameObject>>
-            _handles = new();
+            _handles = new List<AsyncOperationHandle<GameObject>>();
 
         private bool _disposed;
 

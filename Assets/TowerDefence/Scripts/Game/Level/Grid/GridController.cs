@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using TowerDefence.Scripts.Game.Configs;
+using TowerDefence.Scripts.Game.Configs.Levels;
 using TowerDefence.Scripts.Game.Level.Base;
 using TowerDefence.Scripts.Game.Level.Cells;
 using UnityEngine;
@@ -13,10 +13,10 @@ namespace TowerDefence.Scripts.Game.Level.Grid
         private readonly Builder.Builder _builder;
         private readonly CameraController _cameraController;
 
-        private readonly Dictionary<Vector2Int, BaseCell> _cells = new();
+        private readonly Dictionary<Vector2Int, BaseCell> _cells = new Dictionary<Vector2Int, BaseCell>();
 
-        private readonly List<HeroCell> _heroCells = new();
-        private readonly List<AltarCell> _altarCells = new();
+        private readonly List<HeroCell> _heroCells = new List<HeroCell>();
+        private readonly List<AltarCell> _altarCells = new List<AltarCell>();
 
         private GridSettings _gridSettings;
         private CellsViewSettings _viewSettings;
@@ -81,48 +81,55 @@ namespace TowerDefence.Scripts.Game.Level.Grid
         }
 
         private async UniTask CreateCell(
-            CellType type,
+            CellSettings settings,
             Vector2Int position)
         {
             var localPosition = _layout.GetLocalPosition(position);
 
-            switch (type)
+            switch (settings.Type)
             {
                 case CellType.Empty:
                     break;
 
                 case CellType.Hero:
+                case CellType.Blocked:
                 {
                     var cell = await _builder.CreateHeroCell(
-                        _cellsRoot,
-                        position,
-                        localPosition,
+                        _cellsRoot, position, localPosition,
                         _viewSettings);
 
                     _cells.Add(position, cell);
                     _heroCells.Add(cell);
+
+                    if (settings.Type == CellType.Blocked)
+                    {
+                        var obstacle = await _builder.CreateObstacle
+                            (cell.transform, _viewSettings);
+                        cell.Block(settings.BreakPrice, obstacle);
+                    }
+
                     break;
                 }
 
                 case CellType.Altar:
                 {
                     var cell = await _builder.CreateAltarCell(
-                        _cellsRoot,
-                        position,
-                        localPosition,
+                        _cellsRoot, position, localPosition,
                         _viewSettings);
 
                     _cells.Add(position, cell);
                     _altarCells.Add(cell);
+                    if (settings.HasAltar)
+                    {
+                        var altar = await _builder.CreateAltar(settings.AltarId,
+                            settings.AltarLevel, cell.transform);
+                        cell.SetAltar(altar);
+                    }
                     break;
                 }
 
-                case CellType.Blocked:
-                    // TODO: добавить визуал заблокированной ячейки
-                    break;
-
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(type), type, null);
+                    throw new ArgumentOutOfRangeException(nameof(settings.Type), settings.Type, null);
             }
         }
 
@@ -154,7 +161,16 @@ namespace TowerDefence.Scripts.Game.Level.Grid
             }
         }
 
-        public bool TryGetCell(Vector2Int position, out BaseCell cell)
+        public bool TryGetCellAt(Vector3 worldPosition, out BaseCell cell)
+        {
+            cell = null;
+            if (_layout == null) return false;
+
+            var local = _cellsRoot.InverseTransformPoint(worldPosition);
+            return TryGetCell(_layout.GetGridPosition(local), out cell);
+        }
+
+        private bool TryGetCell(Vector2Int position, out BaseCell cell)
         {
             return _cells.TryGetValue(position, out cell);
         }
@@ -173,6 +189,21 @@ namespace TowerDefence.Scripts.Game.Level.Grid
             return false;
         }
 
+        public void BreakObstacle(HeroCell cell)
+        {
+            if (!cell.IsBlocked) return;
+
+            _builder.Return(cell.Obstacle);
+            cell.Unblock();
+        }
+        
+        public bool IsInside(Vector2Int position)
+        {
+            var rows = _gridSettings.Rows;
+            return position.y >= 0 && position.y < rows.Length
+                                   && position.x >= 0 && position.x < rows[position.y].Cells.Length;
+        }
+
         public void Clear()
         {
             if (_isBuilding)
@@ -184,8 +215,7 @@ namespace TowerDefence.Scripts.Game.Level.Grid
 
         private void ClearCells()
         {
-            foreach (var cell in _cells.Values)
-                _builder.Return(cell);
+            ReturnToPool();
 
             _cells.Clear();
             _heroCells.Clear();
@@ -195,6 +225,24 @@ namespace TowerDefence.Scripts.Game.Level.Grid
             _gridSettings = null;
             _viewSettings = null;
             _layout = null;
+        }
+
+        private void ReturnToPool()
+        {
+            foreach (var cell in _heroCells)
+            {
+                if (cell.Obstacle != null)
+                    _builder.Return(cell.Obstacle);
+            }
+
+            foreach (var cell in _altarCells)
+            {
+                if (cell.Altar != null)
+                    _builder.Return(cell.Altar);
+            }
+
+            foreach (var cell in _cells.Values)
+                _builder.Return(cell);
         }
     }
 }

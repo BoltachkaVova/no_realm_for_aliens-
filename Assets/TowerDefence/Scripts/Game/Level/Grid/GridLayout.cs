@@ -1,4 +1,5 @@
 ﻿using TowerDefence.Scripts.Game.Configs;
+using TowerDefence.Scripts.Game.Configs.Levels;
 using UnityEngine;
 
 namespace TowerDefence.Scripts.Game.Level.Grid
@@ -26,6 +27,13 @@ namespace TowerDefence.Scripts.Game.Level.Grid
             RootPosition = CalculateRootPosition(bounds);
         }
 
+        public Vector2Int GetGridPosition(Vector3 localPosition)
+        {
+            return new Vector2Int(
+                Mathf.RoundToInt(localPosition.x / _step.x),
+                Mathf.RoundToInt(-localPosition.y / _step.y));
+        }
+        
         public Vector3 GetLocalPosition(Vector2Int position)
         {
             return new Vector3(

@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Linq;
 using TowerDefence.Scripts.Game.Configs;
+using TowerDefence.Scripts.Game.Configs.Levels;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
@@ -11,8 +12,8 @@ namespace TowerDefence.Scripts.Editor.Levels
     public static class LevelsAddressables
     {
         public const string GroupName = "Levels";
-        public const string LevelsFolder = "Assets/TowerDefence/Levels";
-        private const string LevelsConfigPath = "Assets/TowerDefence/Resources/GameConfigs/LevelsConfig.asset";
+        public const string LevelsFolder = "Assets/TowerDefence/Configs/Levels";
+        private const string LevelsCatalogPath = "Assets/TowerDefence/Resources/GameConfigs/Catalogs/LevelsCatalogConfig.asset";
         private const string LevelPrefix = "Level_";
 
         public static int GetNextLevelNumber()
@@ -43,7 +44,7 @@ namespace TowerDefence.Scripts.Editor.Levels
             var count = GetLevelPaths().OrderBy(GetNumber).Count(Register);
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"[Levels] Registered {count} levels in group \"{GroupName}\" and LevelsConfig");
+            Debug.Log($"[Levels] Registered {count} levels in group \"{GroupName}\" and LevelsCatalogConfig");
         }
 
         private static string[] GetLevelPaths()
@@ -71,8 +72,8 @@ namespace TowerDefence.Scripts.Editor.Levels
                 return false;
             }
 
-            return AddToAddressables(guid, Path.GetFileNameWithoutExtension(assetPath))
-                   && AddToLevelsConfig(guid);
+            var levelName = Path.GetFileNameWithoutExtension(assetPath);
+            return AddToAddressables(guid, levelName) && AddToCatalog(guid, levelName.ToLowerInvariant());
         }
 
         private static bool AddToAddressables(string guid, string address)
@@ -97,12 +98,12 @@ namespace TowerDefence.Scripts.Editor.Levels
             return true;
         }
 
-        private static bool AddToLevelsConfig(string guid)
+        private static bool AddToCatalog(string guid, string id)
         {
-            var config = AssetDatabase.LoadAssetAtPath<LevelsConfig>(LevelsConfigPath);
+            var config = AssetDatabase.LoadAssetAtPath<LevelsCatalogConfig>(LevelsCatalogPath);
             if (config == null)
             {
-                Debug.LogError($"[Levels] LevelsConfig not found: {LevelsConfigPath}");
+                Debug.LogError($"[Levels] LevelsCatalogConfig not found: {LevelsCatalogPath}");
                 return false;
             }
 
@@ -115,7 +116,9 @@ namespace TowerDefence.Scripts.Editor.Levels
             }
 
             levels.arraySize++;
-            GetGuidProperty(levels, levels.arraySize - 1).stringValue = guid;
+            var index = levels.arraySize - 1;
+            levels.GetArrayElementAtIndex(index).FindPropertyRelative("id").stringValue = id;
+            GetGuidProperty(levels, index).stringValue = guid;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(config);
             return true;
@@ -123,7 +126,7 @@ namespace TowerDefence.Scripts.Editor.Levels
 
         private static SerializedProperty GetGuidProperty(SerializedProperty levels, int index)
         {
-            return levels.GetArrayElementAtIndex(index).FindPropertyRelative("m_AssetGUID");
+            return levels.GetArrayElementAtIndex(index).FindPropertyRelative("reference.m_AssetGUID");
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Configs;
+using TowerDefence.Scripts.Game.Configs.Levels;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -9,21 +10,21 @@ namespace TowerDefence.Scripts.Services.Loaders
 {
     public class LevelLoader
     {
-        private readonly LevelsConfig _levelsConfig;
+        private readonly LevelsCatalogConfig _levelsCatalogConfig;
 
         private AsyncOperationHandle<LevelConfig> _current;
 
-        public LevelLoader(LevelsConfig levelsConfig)
+        public LevelLoader(LevelsCatalogConfig levelsCatalogConfig)
         {
-            _levelsConfig = levelsConfig;
+            _levelsCatalogConfig = levelsCatalogConfig;
         }
 
         public async UniTask<LevelConfig> Load(int levelId)
         {
-            var reference = _levelsConfig.GetLevel(levelId);
+            var reference = _levelsCatalogConfig.GetLevel(levelId);
             if (reference == null || !reference.RuntimeKeyIsValid())
             {
-                Debug.LogError($"[Levels] Level {levelId} is not set in {_levelsConfig.name}");
+                Debug.LogError($"[Levels] Level {levelId} is not set in {_levelsCatalogConfig.name}");
                 return null;
             }
 

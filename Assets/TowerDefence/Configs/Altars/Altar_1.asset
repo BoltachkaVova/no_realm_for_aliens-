@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72e129974b6d4dd887c170a7aa587aa3, type: 3}
+  m_Name: Altar_1
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Altar.AltarConfig
+  id: altar_1
+  levels:
+  - Prefab:
+      m_AssetGUID: 511e53c20f7aa7841816456524b85b33
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    Rays:
+    - StartOffset: {x: 0, y: 0}
+      Direction: 0
+      EnergyPerSecond: 100

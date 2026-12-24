@@ -1,8 +1,14 @@
 ﻿using System;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Configs;
+using TowerDefence.Scripts.Game.Configs.Altar;
+using TowerDefence.Scripts.Game.Configs.Levels;
+using TowerDefence.Scripts.Game.Configs.Statues;
+using TowerDefence.Scripts.Game.Level.Altars;
 using TowerDefence.Scripts.Game.Level.Base;
 using TowerDefence.Scripts.Game.Level.Cells;
+using TowerDefence.Scripts.Game.Level.Obstacles;
+using TowerDefence.Scripts.Game.Level.Statues;
 using TowerDefence.Scripts.Game.Loop;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -15,18 +21,25 @@ namespace TowerDefence.Scripts.Game.Level.Builder
         private readonly Pool _pool;
         private readonly PrefabsConfig _prefabsConfig;
         private readonly BuilderConfig _builderConfig;
+        
         private readonly GameLoop _gameLoop;
+        private readonly AltarCatalogConfig _altarCatalog;
+        private readonly StatueCatalogConfig _statueCatalog;
 
         public Builder(
             Pool pool,
             PrefabsConfig prefabsConfig,
             BuilderConfig builderConfig,
-            GameLoop gameLoop)
+            GameLoop gameLoop, 
+            AltarCatalogConfig altarCatalog, 
+            StatueCatalogConfig statueCatalog)
         {
             _pool = pool;
             _prefabsConfig = prefabsConfig;
             _builderConfig = builderConfig;
             _gameLoop = gameLoop;
+            _altarCatalog = altarCatalog;
+            _statueCatalog = statueCatalog;
         }
 
         public async UniTask<BaseLevelView> CreateLevelView(
@@ -115,10 +128,41 @@ namespace TowerDefence.Scripts.Game.Level.Builder
                 throw;
             }
         }
+        
+        public async UniTask<Obstacle> CreateObstacle(Transform parent,
+            CellsViewSettings settings)
+        {
+            var obstacle = await _pool.GetAsync<Obstacle>
+                (settings.obstaclePrefab, parent);
+            obstacle.Setup();
+            return obstacle;
+        }
 
         public void Return(BasePoolObject instance)
         {
             _pool.Return(instance);
+        }
+        
+        public async UniTask<Altar> CreateAltar(string id, 
+            int level, Transform parent)
+        {
+            var altarLevel = _altarCatalog.Get(id).GetLevel(level);
+            var altar = await _pool.GetAsync<Altar>(altarLevel.Prefab, parent);
+            
+            altar.Setup();
+            altar.Initialize(altarLevel);
+            
+            return altar;
+        }
+        
+        
+        public async UniTask<Statue> CreateStatue(string id, int level, HeroCell cell)
+        {
+            var statueLevel = _statueCatalog.Get(id).GetLevel(level);
+            var statue = await _pool.GetAsync<Statue>(statueLevel.Prefab, cell.transform);
+            statue.Initialize(statueLevel, cell);
+            statue.Setup();
+            return statue;
         }
 
         public void ReleaseLevelView(BaseLevelView view)
