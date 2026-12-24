@@ -24,7 +24,7 @@ namespace TowerDefence.Scripts.Game.Level.Statues
 
         public async UniTask Place(HeroCell cell, string id, int level)
         {
-            if (_isPlacing || !cell.IsFree) return;
+            if (_rounds.IsRunning || _isPlacing || !cell.IsFree) return;
 
             _isPlacing = true;
             var version = _version;
@@ -32,7 +32,7 @@ namespace TowerDefence.Scripts.Game.Level.Statues
             try
             {
                 var statue = await _builder.CreateStatue(id, level, cell);
-                if (version != _version)
+                if (version != _version || _rounds.IsRunning)
                 {
                     _builder.Return(statue);
                     return;
@@ -45,6 +45,14 @@ namespace TowerDefence.Scripts.Game.Level.Statues
             {
                 _isPlacing = false;
             }
+        }
+
+        public void Upgrade(Statue statue)
+        {
+            if (_rounds.IsRunning || 
+                statue == null || 
+                !_statues.Contains(statue)) return;
+            statue.Upgrade();
         }
 
         public void Tick(float deltaTime)

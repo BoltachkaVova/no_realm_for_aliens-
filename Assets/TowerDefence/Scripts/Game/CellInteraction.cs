@@ -9,7 +9,8 @@ namespace TowerDefence.Scripts.Game
 {
     public class CellInteraction : IDisposable
     {
-        private const string TestStatueId = "archer";
+        private const string TestStatueIdWarrior = "warrior";
+        private const string TestStatueIdArcher = "archer";
 
         private readonly InputController _inputController;
         private readonly StatuesController _statues;
@@ -24,14 +25,18 @@ namespace TowerDefence.Scripts.Game
 
         private void OnClickedCell(BaseCell cell)
         {
-            var info = cell is HeroCell { IsBlocked: true } hero
-                ? $"blocked, price {hero.BreakPrice}"
-                : "free";
+            if (cell is not HeroCell hero) return;
 
-            Debug.Log($"[Cell] {cell.GetType().Name} {cell.Position} {info}", cell);
+            if (hero.IsBlocked)
+            {
+                Debug.Log($"Obstacle price: {hero.BreakPrice}", hero);
+                return;
+            }
 
-            if (cell is HeroCell { IsFree: true } freeCell)
-                _statues.Place(freeCell, TestStatueId, 1).Forget();
+            if (hero.IsFree)
+                _statues.Place(hero, TestStatueIdArcher, 1).Forget();
+            else
+                _statues.Upgrade(hero.Statue);
         }
 
         public void Dispose()

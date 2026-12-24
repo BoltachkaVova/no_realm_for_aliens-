@@ -21,7 +21,7 @@ namespace TowerDefence.Scripts.Game.Level.Builder
         private readonly Pool _pool;
         private readonly PrefabsConfig _prefabsConfig;
         private readonly BuilderConfig _builderConfig;
-        
+
         private readonly GameLoop _gameLoop;
         private readonly AltarCatalogConfig _altarCatalog;
         private readonly StatueCatalogConfig _statueCatalog;
@@ -30,8 +30,8 @@ namespace TowerDefence.Scripts.Game.Level.Builder
             Pool pool,
             PrefabsConfig prefabsConfig,
             BuilderConfig builderConfig,
-            GameLoop gameLoop, 
-            AltarCatalogConfig altarCatalog, 
+            GameLoop gameLoop,
+            AltarCatalogConfig altarCatalog,
             StatueCatalogConfig statueCatalog)
         {
             _pool = pool;
@@ -128,7 +128,7 @@ namespace TowerDefence.Scripts.Game.Level.Builder
                 throw;
             }
         }
-        
+
         public async UniTask<Obstacle> CreateObstacle(Transform parent,
             CellsViewSettings settings)
         {
@@ -142,27 +142,45 @@ namespace TowerDefence.Scripts.Game.Level.Builder
         {
             _pool.Return(instance);
         }
-        
-        public async UniTask<Altar> CreateAltar(string id, 
+
+        public async UniTask<Altar> CreateAltar(string id,
             int level, Transform parent)
         {
             var altarLevel = _altarCatalog.Get(id).GetLevel(level);
             var altar = await _pool.GetAsync<Altar>(altarLevel.Prefab, parent);
-            
+
             altar.Setup();
             altar.Initialize(altarLevel);
-            
+
             return altar;
         }
-        
-        
-        public async UniTask<Statue> CreateStatue(string id, int level, HeroCell cell)
+
+
+        public async UniTask<Statue> CreateStatue(string id,
+            int level, HeroCell cell)
         {
-            var statueLevel = _statueCatalog.Get(id).GetLevel(level);
-            var statue = await _pool.GetAsync<Statue>(statueLevel.Prefab, cell.transform);
-            statue.Initialize(statueLevel, cell);
-            statue.Setup();
-            return statue;
+            var config = _statueCatalog.Get(id);
+
+            if (config == null)
+                throw new InvalidOperationException(
+                    $"Statue config '{id}' not found.");
+
+            var statue = await _pool.GetAsync<Statue>(
+                config.Prefab,
+                cell.transform);
+
+            try
+            {
+                statue.Initialize(config, level, cell);
+                statue.Setup();
+
+                return statue;
+            }
+            catch
+            {
+                _pool.Return(statue);
+                throw;
+            }
         }
 
         public void ReleaseLevelView(BaseLevelView view)

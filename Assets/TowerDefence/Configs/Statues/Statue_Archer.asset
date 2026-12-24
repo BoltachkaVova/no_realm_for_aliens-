@@ -14,10 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Statues.StatueConfig
   id: archer
   levels:
-  - Prefab:
-      m_AssetGUID: 7ae745fdaa730f2478922634baf7e50c
-      m_SubObjectName: 
-      m_SubObjectType: 
-      m_SubObjectGUID: 
-      m_EditorAssetChanged: 0
+  - HP: 100
     EnergyToSpawn: 100
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  stages:
+  - FromLevel: 1
+    View: {fileID: 21300000, guid: eb9b5a4cc5993bd40b29164acb9879c1, type: 3}
+  - FromLevel: 5
+    View: {fileID: 21300000, guid: 7ba69cb2b7e85f648b4c0929c89a5c4a, type: 3}
+  - FromLevel: 10
+    View: {fileID: 21300000, guid: 42beb427e1158cd4181cd79c0deb2ee3, type: 3}
+  prefab:
+    m_AssetGUID: 7ae745fdaa730f2478922634baf7e50c
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  heroId: Archer

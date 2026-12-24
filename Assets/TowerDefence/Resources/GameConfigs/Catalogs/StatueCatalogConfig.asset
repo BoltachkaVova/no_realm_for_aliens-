@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: StatueCatalogConfig
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Statues.StatueCatalogConfig
   items:
-  - {fileID: 11400000, guid: 0a422696ef8a69040851f100038c7b67, type: 2}
   - {fileID: 11400000, guid: e83a4ec755015914c9ad4f5e25d3aca3, type: 2}
+  - {fileID: 11400000, guid: 1476c0f2c963ef74f819193d8e8f18fa, type: 2}

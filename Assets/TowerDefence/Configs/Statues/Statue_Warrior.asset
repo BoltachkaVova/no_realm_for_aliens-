@@ -14,10 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Statues.StatueConfig
   id: warrior
   levels:
-  - Prefab:
-      m_AssetGUID: 5e1dddeb70416dc4e9eba8f469a40923
-      m_SubObjectName: 
-      m_SubObjectType: 
-      m_SubObjectGUID: 
-      m_EditorAssetChanged: 0
+  - HP: 100
     EnergyToSpawn: 100
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  - HP: 100
+    EnergyToSpawn: 150
+  stages:
+  - FromLevel: 1
+    View: {fileID: 21300000, guid: 96c0db96a6c7d1748b756d9acfb8fda5, type: 3}
+  - FromLevel: 5
+    View: {fileID: 21300000, guid: 97e03c4e7ff36694d941e050c3424357, type: 3}
+  - FromLevel: 10
+    View: {fileID: 21300000, guid: 8ef2076f2b9241e41a085ec87b2db2c3, type: 3}
+  prefab:
+    m_AssetGUID: 5e1dddeb70416dc4e9eba8f469a40923
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  heroId: Warrior
