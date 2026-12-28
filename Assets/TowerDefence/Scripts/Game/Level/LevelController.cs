@@ -1,12 +1,14 @@
 ﻿using System;
 using Cysharp.Threading.Tasks;
-using TowerDefence.Scripts.Game.Configs;
 using TowerDefence.Scripts.Game.Configs.Levels;
 using TowerDefence.Scripts.Game.Level.Altars;
 using TowerDefence.Scripts.Game.Level.Base;
+using TowerDefence.Scripts.Game.Level.Enemies;
 using TowerDefence.Scripts.Game.Level.Grid;
+using TowerDefence.Scripts.Game.Level.Heroes;
 using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Level.Statues;
+using TowerDefence.Scripts.Game.Level.Waves;
 using UnityEngine;
 
 namespace TowerDefence.Scripts.Game.Level
@@ -18,6 +20,10 @@ namespace TowerDefence.Scripts.Game.Level
         private readonly AltarsController _altarsController;
         private readonly StatuesController _statuesController;
         private readonly RoundsController _rounds;
+        private readonly HeroesController _heroesController;
+        private readonly EnemiesController _enemiesController;
+        private readonly WavesController _wavesController;
+        private readonly BattleGrid _battleGrid;
         private readonly Transform _levelRoot;
 
         private LevelConfig _levelConfig;
@@ -35,6 +41,10 @@ namespace TowerDefence.Scripts.Game.Level
             AltarsController altarsController,
             StatuesController statuesController,
             RoundsController rounds,
+            HeroesController heroesController,
+            EnemiesController enemiesController,
+            WavesController wavesController,
+            BattleGrid battleGrid,
             Transform levelRoot)
         {
             _builder = builder;
@@ -42,6 +52,10 @@ namespace TowerDefence.Scripts.Game.Level
             _altarsController = altarsController;
             _statuesController = statuesController;
             _rounds = rounds;
+            _heroesController = heroesController;
+            _enemiesController = enemiesController;
+            _wavesController = wavesController;
+            _battleGrid = battleGrid;
             _levelRoot = levelRoot;
         }
 
@@ -93,6 +107,8 @@ namespace TowerDefence.Scripts.Game.Level
         private async UniTask SetupGrid()
         {
             _statuesController.Clear();
+            _heroesController.Clear();
+            _enemiesController.Clear();
             _rounds.Reset();
             
             if (_levelView.CellsRoot == null)
@@ -104,6 +120,10 @@ namespace TowerDefence.Scripts.Game.Level
                 _levelConfig.ViewSettings.cellsViewSettings,
                 _levelView.CellsRoot);
             
+            _battleGrid.Setup(_levelConfig.BattleField,
+                _gridController.Left, _gridController.EnemySpawnX + 2f);
+            _levelView.SetBattleGrid(_battleGrid);
+            _wavesController.Setup(_levelConfig.Rounds);
             _altarsController.RecalculateEnergy();
         }
 
@@ -142,19 +162,15 @@ namespace TowerDefence.Scripts.Game.Level
         private void ClearLevel()
         {
             _statuesController.Clear();
+            _heroesController.Clear();
             _gridController.Clear();
+            _enemiesController.Clear();
 
             if (_levelView != null)
                 _builder.ReleaseLevelView(_levelView);
 
             _levelView = null;
             _levelConfig = null;
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-                throw new ObjectDisposedException(nameof(LevelController));
         }
 
         public void Dispose()
@@ -166,6 +182,12 @@ namespace TowerDefence.Scripts.Game.Level
 
             if (!_isLoading)
                 ClearLevel();
+        }
+        
+        private void ThrowIfDisposed()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(nameof(LevelController));
         }
     }
 }

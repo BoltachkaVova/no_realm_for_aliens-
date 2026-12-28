@@ -4,11 +4,15 @@ namespace TowerDefence.Scripts.Game.Level
 {
     public class CameraController
     {
+        private const float MinHeight = 10f;
+        private const float MinWidth = MinHeight * 16f / 9f;
+
         private readonly Camera _camera;
 
         public CameraController(Camera camera)
         {
             _camera = camera;
+            _camera.orthographicSize = Mathf.Max(MinHeight, MinWidth / _camera.aspect) * 0.5f;
         }
 
         public Rect GetWorldBounds()

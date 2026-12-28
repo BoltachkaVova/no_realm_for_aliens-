@@ -29,6 +29,8 @@ namespace TowerDefence.Scripts.Editor.Levels
         private static readonly Color LevelColor = new Color(0f, 0f, 0f, .6f);
 
         private AltarCatalogConfig _altarCatalog;
+        private RoundsDrawer _rounds;
+        private BattleFieldDrawer _battleField;
         private Vector2 _scroll;
         private Vector2Int _selectionStart;
         private Vector2Int _selectionEnd;
@@ -41,17 +43,38 @@ namespace TowerDefence.Scripts.Editor.Levels
                 _altarCatalog = AssetDatabase.LoadAssetAtPath<AltarCatalogConfig>(AssetDatabase.GUIDToAssetPath(guid));
         }
 
+        public override bool RequiresConstantRepaint() => _rounds != null && _rounds.NeedsRepaint;
+
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
-            DrawPropertiesExcluding(serializedObject, "m_Script", "gridSettings");
+            DrawPropertiesExcluding(serializedObject, "m_Script", "gridSettings", "battleField", "rounds");
             var rows = serializedObject.FindProperty("gridSettings").FindPropertyRelative(nameof(GridSettings.Rows));
+
+            if (InspectorSection.Draw("Grid Settings"))
+                DrawGridSettings(rows);
+
+            if (InspectorSection.Draw("Battle Field"))
+            {
+                _battleField ??= new BattleFieldDrawer(serializedObject);
+                _battleField.Draw();
+            }
+
+            if (InspectorSection.Draw("Rounds"))
+            {
+                _rounds ??= new RoundsDrawer(serializedObject);
+                _rounds.Draw(rows.arraySize);
+            }
+
+            serializedObject.ApplyModifiedProperties();
+        }
+
+        private void DrawGridSettings(SerializedProperty rows)
+        {
             int width = 0;
             for (int y = 0; y < rows.arraySize; y++)
                 width = Mathf.Max(width, Cells(rows, y).arraySize);
 
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Grid Settings", EditorStyles.boldLabel);
             int columns = EditorGUILayout.DelayedIntField("Columns", width);
             int height = EditorGUILayout.DelayedIntField("Rows", rows.arraySize);
             if (columns != width || height != rows.arraySize || width == 0)
@@ -71,7 +94,6 @@ namespace TowerDefence.Scripts.Editor.Levels
             EditorGUILayout.EndScrollView();
 
             DrawSelectedCells(rows);
-            serializedObject.ApplyModifiedProperties();
         }
 
         private void HandleSelection(Rect area)

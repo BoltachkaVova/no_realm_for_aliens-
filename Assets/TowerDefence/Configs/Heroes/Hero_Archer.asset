@@ -14,62 +14,65 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Heroes.HeroConfig
   id: Archer
   levels:
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
-  - HP: 0
-    Damage: 0
-    AttackSpeed: 0
-    AttackRange: 0
-    MoveSpeed: 0
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 1
+    MoveSpeed: 1.5
   stages:
   - FromLevel: 1
+    TypeStatue: 0
     Skin: 1
   - FromLevel: 5
+    TypeStatue: 0
     Skin: 2
   - FromLevel: 10
+    TypeStatue: 0
     Skin: 3
   prefab:
     m_AssetGUID: 

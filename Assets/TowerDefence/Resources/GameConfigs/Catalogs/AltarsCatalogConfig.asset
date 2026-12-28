@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed885564cfe044eba6f6bd6cd9267d63, type: 3}
-  m_Name: AltarCatalogConfig
+  m_Name: AltarsCatalogConfig
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Altar.AltarCatalog
   items:
   - {fileID: 11400000, guid: a5e8d4973906e854da3009f49c4dbd9a, type: 2}

@@ -47,11 +47,14 @@ TagManager:
   - name: Altars
     uniqueID: 518442457
     locked: 0
-  - name: Characters
-    uniqueID: 484252185
-    locked: 0
   - name: Statue
     uniqueID: 189710441
+    locked: 0
+  - name: UIGame
+    uniqueID: 1275862129
+    locked: 0
+  - name: Characters
+    uniqueID: 484252185
     locked: 0
   - name: Effects
     uniqueID: 4092196149

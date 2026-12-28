@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Level.Cells;
+using TowerDefence.Scripts.Game.Level.Heroes;
 using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Loop;
 
@@ -10,16 +11,18 @@ namespace TowerDefence.Scripts.Game.Level.Statues
     {
         private readonly Builder.Builder _builder;
         private readonly RoundsController _rounds;
+        private readonly HeroesController _heroes;
         private readonly List<Statue> _statues = new List<Statue>();
 
         private bool _isPlacing;
         private int _version;
 
         public StatuesController(Builder.Builder builder,
-            RoundsController rounds)
+            RoundsController rounds, HeroesController heroes)
         {
             _builder = builder;
             _rounds = rounds;
+            _heroes = heroes;
         }
 
         public async UniTask Place(HeroCell cell, string id, int level)
@@ -59,7 +62,11 @@ namespace TowerDefence.Scripts.Game.Level.Statues
         {
             if (!_rounds.IsRunning) return;
             foreach (var statue in _statues)
-                statue.Tick(deltaTime);
+            {
+                if (statue.Tick(deltaTime))
+                    _heroes.Spawn(statue.HeroId, statue.Level, 
+                        statue.transform.position).Forget();
+            }
         }
 
         public void Clear()

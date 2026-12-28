@@ -34,7 +34,7 @@ namespace TowerDefence.Scripts.Game
             }
 
             if (hero.IsFree)
-                _statues.Place(hero, TestStatueIdArcher, 1).Forget();
+                _statues.Place(hero, TestStatueIdWarrior, 1).Forget();
             else
                 _statues.Upgrade(hero.Statue);
         }

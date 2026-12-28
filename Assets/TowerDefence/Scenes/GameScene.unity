@@ -285,12 +285,15 @@ MonoBehaviour:
   settingsPopup: {fileID: 37357233}
   levelRoot: {fileID: 1918586936}
   poolRoot: {fileID: 2046139049}
+  heroesRoot: {fileID: 1904262335}
+  enemiesRoot: {fileID: 542783536}
   prefabsConfig: {fileID: 11400000, guid: e056e15d2a0e09040af3e28dd0a17c60, type: 2}
-  builderConfig: {fileID: 11400000, guid: 6b7bcc5a01e969d479e6185cab5322de, type: 2}
   popupScenariosConfig: {fileID: 11400000, guid: d91de041dbd2489429b5bd6e4a2fd1d2, type: 2}
   addressablePopupsConfig: {fileID: 11400000, guid: eab7351a0d6192d4080d6f79ede92941, type: 2}
   altarCatalogConfig: {fileID: 11400000, guid: 6884cd6019fc89e4b81c3a205c10d0b4, type: 2}
   statueCatalogConfig: {fileID: 11400000, guid: a6d6e071c600534418d4daa9d10aec93, type: 2}
+  heroCatalogConfig: {fileID: 11400000, guid: 6d38a3d46ed7c3b4190811c7562b143c, type: 2}
+  enemyCatalogConfig: {fileID: 11400000, guid: 722bd304f6259a642bbe73846f0eb18a, type: 2}
 --- !u!1 &266875876
 GameObject:
   m_ObjectHideFlags: 0
@@ -539,6 +542,37 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &542783535
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 542783536}
+  m_Layer: 0
+  m_Name: EnemiesRoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &542783536
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 542783535}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1918586936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &848489817
 GameObject:
   m_ObjectHideFlags: 0
@@ -1140,6 +1174,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1790923273}
   m_CullTransparentMesh: 1
+--- !u!1 &1904262334
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1904262335}
+  m_Layer: 0
+  m_Name: HeroesRoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1904262335
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904262334}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1918586936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1918586935
 GameObject:
   m_ObjectHideFlags: 0
@@ -1168,7 +1233,9 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1904262335}
+  - {fileID: 542783536}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2046139048

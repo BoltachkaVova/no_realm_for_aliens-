@@ -84,12 +84,12 @@ namespace TowerDefence.Scripts
 
         private void Update()
         {
-            _stateMachine.Tick();
+            _stateMachine?.Tick();
         }
 
         private void LateUpdate()
         {
-            _stateMachine.LateTick();
+            _stateMachine?.LateTick();
         }
 
         private void SetupInternetConnection()

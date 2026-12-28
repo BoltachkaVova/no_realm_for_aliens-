@@ -9,9 +9,13 @@ namespace TowerDefence.Scripts.Game.Configs.Levels
     {
         [SerializeField] private LevelViewSettings levelViewSettings;
         [SerializeField] private GridSettings gridSettings = new GridSettings();
+        [SerializeField] private BattleFieldSettings battleField = new BattleFieldSettings();
+        [SerializeField] private RoundSettings[] rounds;
 
         public LevelViewSettings ViewSettings => levelViewSettings;
         public GridSettings GridSettings => gridSettings;
+        public BattleFieldSettings BattleField => battleField;
+        public RoundSettings[] Rounds => rounds;
     }
 
     [Serializable]

@@ -2,11 +2,15 @@
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Configs;
 using TowerDefence.Scripts.Game.Configs.Altar;
+using TowerDefence.Scripts.Game.Configs.Enemies;
+using TowerDefence.Scripts.Game.Configs.Heroes;
 using TowerDefence.Scripts.Game.Configs.Levels;
 using TowerDefence.Scripts.Game.Configs.Statues;
 using TowerDefence.Scripts.Game.Level.Altars;
 using TowerDefence.Scripts.Game.Level.Base;
 using TowerDefence.Scripts.Game.Level.Cells;
+using TowerDefence.Scripts.Game.Level.Enemies;
+using TowerDefence.Scripts.Game.Level.Heroes;
 using TowerDefence.Scripts.Game.Level.Obstacles;
 using TowerDefence.Scripts.Game.Level.Statues;
 using TowerDefence.Scripts.Game.Loop;
@@ -20,26 +24,28 @@ namespace TowerDefence.Scripts.Game.Level.Builder
     {
         private readonly Pool _pool;
         private readonly PrefabsConfig _prefabsConfig;
-        private readonly BuilderConfig _builderConfig;
 
         private readonly GameLoop _gameLoop;
         private readonly AltarCatalogConfig _altarCatalog;
         private readonly StatueCatalogConfig _statueCatalog;
+        private readonly HeroCatalogConfig _heroCatalog;
+        private readonly EnemyCatalogConfig _enemyCatalog;
 
-        public Builder(
-            Pool pool,
+        public Builder(Pool pool,
             PrefabsConfig prefabsConfig,
-            BuilderConfig builderConfig,
             GameLoop gameLoop,
             AltarCatalogConfig altarCatalog,
-            StatueCatalogConfig statueCatalog)
+            StatueCatalogConfig statueCatalog,
+            HeroCatalogConfig heroCatalog,
+            EnemyCatalogConfig enemyCatalog)
         {
             _pool = pool;
             _prefabsConfig = prefabsConfig;
-            _builderConfig = builderConfig;
             _gameLoop = gameLoop;
             _altarCatalog = altarCatalog;
             _statueCatalog = statueCatalog;
+            _heroCatalog = heroCatalog;
+            _enemyCatalog = enemyCatalog;
         }
 
         public async UniTask<BaseLevelView> CreateLevelView(
@@ -125,6 +131,54 @@ namespace TowerDefence.Scripts.Game.Level.Builder
             catch
             {
                 _pool.Return(cell);
+                throw;
+            }
+        }
+        
+        public async UniTask<Hero> CreateHero(string id, int level,
+            Vector3 position, Transform parent)
+        {
+            var config = _heroCatalog.Get(id);
+
+            if (config == null)
+                throw new InvalidOperationException($"Hero config '{id}' not found.");
+
+            var hero = await _pool.GetAsync<Hero>(config.Prefab, parent);
+
+            try
+            {
+                hero.Initialize(config, level, position);
+                hero.Setup();
+
+                return hero;
+            }
+            catch
+            {
+                _pool.Return(hero);
+                throw;
+            }
+        }
+        
+        public async UniTask<Enemy> CreateEnemy(string id, int level,
+            Vector3 position, Vector3 target, Transform parent)
+        {
+            var config = _enemyCatalog.Get(id);
+
+            if (config == null)
+                throw new InvalidOperationException($"Enemy config '{id}' not found.");
+
+            var enemy = await _pool.GetAsync<Enemy>(config.Prefab, parent);
+
+            try
+            {
+                enemy.Initialize(config, level, position, target);
+                enemy.Setup();
+
+                return enemy;
+            }
+            catch
+            {
+                _pool.Return(enemy);
                 throw;
             }
         }

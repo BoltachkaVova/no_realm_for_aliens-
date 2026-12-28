@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7440bd7b8a44bd6b6d40ed3aaf1ba9c, type: 3}
-  m_Name: HeroCatalogConfig
+  m_Name: HeroesCatalogConfig
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Heroes.HeroCatalogConfig
   items:
   - {fileID: 11400000, guid: 397ce4067cda61e48b37d90ebd740341, type: 2}

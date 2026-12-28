@@ -5,8 +5,5 @@ namespace TowerDefence.Scripts.Game.Configs.Statues
 {
     [CreateAssetMenu(fileName = "StatueCatalogConfig", 
         menuName = "Configs/Statues/StatueCatalogConfig")]
-    public class StatueCatalogConfig : Catalog<StatueConfig>
-    {
-        
-    }
+    public class StatueCatalogConfig : Catalog<StatueConfig> { }
 }

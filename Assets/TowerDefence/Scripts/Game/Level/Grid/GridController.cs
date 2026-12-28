@@ -139,6 +139,9 @@ namespace TowerDefence.Scripts.Game.Level.Grid
                 return;
 
             var bounds = _cameraController.GetSafeWorldBounds();
+            var world = _cameraController.GetWorldBounds();
+            bounds.yMin = world.yMin;
+            bounds.yMax = world.yMax;
 
             _layout = new GridLayout(
                 _gridSettings,
@@ -187,6 +190,33 @@ namespace TowerDefence.Scripts.Game.Level.Grid
 
             cell = null;
             return false;
+        }
+        
+        public float Left => GetCellPosition(Vector2Int.zero).x
+                             - _viewSettings.CellSize.x * _layout.Scale * 0.5f;
+
+        public float EnemySpawnX => _cameraController.GetSafeWorldBounds().xMax + 1f;
+
+        public Vector3 GetCellPosition(Vector2Int position)
+        {
+            return _cellsRoot.TransformPoint(_layout.GetLocalPosition(position));
+        }
+
+        public Vector3 GetRowPosition(int row, int rows)
+        {
+            var gridRows = _gridSettings.Rows.Length;
+            if (rows <= 0) rows = gridRows;
+
+            var first = GetCellPosition(Vector2Int.zero);
+            var last = GetCellPosition(new Vector2Int(0, gridRows - 1));
+            return Vector3.Lerp(first, last, rows > 1 ? row / (rows - 1f) : 0.5f);
+        }
+
+        public Vector3 GetEnemySpawnPosition(int row, int rows)
+        {
+            var position = GetRowPosition(row, rows);
+            position.x = EnemySpawnX;
+            return position;
         }
 
         public void BreakObstacle(HeroCell cell)

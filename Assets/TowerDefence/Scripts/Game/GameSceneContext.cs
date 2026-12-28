@@ -1,12 +1,17 @@
 ﻿using TowerDefence.Scripts.Game.Configs;
 using TowerDefence.Scripts.Game.Configs.Altar;
+using TowerDefence.Scripts.Game.Configs.Enemies;
+using TowerDefence.Scripts.Game.Configs.Heroes;
 using TowerDefence.Scripts.Game.Configs.Statues;
 using TowerDefence.Scripts.Game.Level;
 using TowerDefence.Scripts.Game.Level.Altars;
 using TowerDefence.Scripts.Game.Level.Builder;
+using TowerDefence.Scripts.Game.Level.Enemies;
 using TowerDefence.Scripts.Game.Level.Grid;
+using TowerDefence.Scripts.Game.Level.Heroes;
 using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Level.Statues;
+using TowerDefence.Scripts.Game.Level.Waves;
 using TowerDefence.Scripts.Game.Loop;
 using TowerDefence.Scripts.Services;
 using TowerDefence.Scripts.Services.Audio;
@@ -22,24 +27,28 @@ namespace TowerDefence.Scripts.Game
 {
     public class GameSceneContext : MonoBehaviour
     {
-        [Header("UI Elements")] 
-        [SerializeField] private GameWindow gameWindow;
+        [Header("UI Elements")] [SerializeField]
+        private GameWindow gameWindow;
+
         [SerializeField] private ResultWindow resultWindow;
         [SerializeField] private SettingsPopup settingsPopup;
 
         [Header("Parents")] 
         [SerializeField] private Transform levelRoot;
         [SerializeField] private Transform poolRoot;
+        [SerializeField] private Transform heroesRoot;
+        [SerializeField] private Transform enemiesRoot;
 
-        [Header("Configs")] 
+        [Header("Configs")]
         [SerializeField] private PrefabsConfig prefabsConfig;
-        [SerializeField] private BuilderConfig builderConfig;
         [SerializeField] private PopupScenariosConfig popupScenariosConfig;
         [SerializeField] private AddressablePopupsConfig addressablePopupsConfig;
 
         [Header("Catalogs")] 
         [SerializeField] private AltarCatalogConfig altarCatalogConfig;
         [SerializeField] private StatueCatalogConfig statueCatalogConfig;
+        [SerializeField] private HeroCatalogConfig heroCatalogConfig;
+        [SerializeField] private EnemyCatalogConfig enemyCatalogConfig;
 
         public GameWindow GameWindow => gameWindow;
         public ResultWindow ResultWindow => resultWindow;
@@ -53,17 +62,23 @@ namespace TowerDefence.Scripts.Game
             var pool = new Pool(poolRoot);
             var gameLoop = new GameLoop();
 
-            var builder = new Builder(pool, prefabsConfig, builderConfig, 
-                gameLoop, altarCatalogConfig, statueCatalogConfig);
+            var builder = new Builder(pool, prefabsConfig,
+                gameLoop, altarCatalogConfig, statueCatalogConfig,
+                heroCatalogConfig, enemyCatalogConfig);
             var cameraController = new CameraController(camera);
 
 
             var grid = new GridController(builder, cameraController);
+            var battleGrid = new BattleGrid();
             var altars = new AltarsController(grid);
+            var heroes = new HeroesController(builder, battleGrid, heroesRoot);
             var round = new RoundsController();
-            var statues = new StatuesController(builder, round);
-            
-            var level = new LevelController(builder, grid, altars, statues, round, levelRoot);
+            var statues = new StatuesController(builder, round, heroes);
+            var enemies = new EnemiesController(builder, grid, battleGrid, enemiesRoot);
+            var wave = new WavesController(round, enemies);
+
+            var level = new LevelController(builder, grid, altars,
+                statues, round, heroes, enemies, wave, battleGrid, levelRoot);
 
             var input = new InputController(camera, grid);
             var cellInteraction = new CellInteraction(input, statues);
@@ -75,7 +90,10 @@ namespace TowerDefence.Scripts.Game
 
             gameLoop.Add(input);
             gameLoop.Add(statues);
-            
+            gameLoop.Add(heroes);
+            gameLoop.Add(enemies);
+            gameLoop.Add(wave);
+
             ui.Bind(this);
 
             return new GameSession(level, ui, pool,

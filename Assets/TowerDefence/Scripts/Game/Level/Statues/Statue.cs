@@ -7,7 +7,7 @@ namespace TowerDefence.Scripts.Game.Level.Statues
 {
     public class Statue : BasePoolObject
     {
-        [SerializeField] private StatueView statueView = new();
+        [SerializeField] private StatueView statueView;
 
         private StatueConfig _config;
         private StatueLevel _level;
@@ -22,10 +22,8 @@ namespace TowerDefence.Scripts.Game.Level.Statues
         public string HeroId => _config.HeroId;
         public bool IsMaxLevel => _config.IsMaxLevel(Level);
 
-        public void Initialize(
-            StatueConfig config,
-            int level,
-            HeroCell cell)
+        public void Initialize(StatueConfig config,
+            int level, HeroCell cell)
         {
             _config = config;
             _cell = cell;
@@ -34,25 +32,28 @@ namespace TowerDefence.Scripts.Game.Level.Statues
 
             _stage = null;
             SetLevel(level);
+            UpdateProgress();
         }
 
         private void SetLevel(int level)
         {
             _level = _config.GetLevel(level);
             var stage = _config.GetStage(level);
+
             Level = level;
             statueView.SetLevel(level);
+            statueView.AnimateProgress(_energy / _level.EnergyToSpawn);
 
             if (_stage == stage) return;
 
             _stage = stage;
-            statueView.SetStage(stage.View);
+            statueView.SetStage(stage.View,
+                stage.TypeStatue);
         }
 
         public void Upgrade()
         {
             if (IsMaxLevel) return;
-
             SetLevel(Level + 1);
         }
 
@@ -61,18 +62,24 @@ namespace TowerDefence.Scripts.Game.Level.Statues
             _energy = 0f;
         }
 
-        public void Tick(float deltaTime)
+        public bool Tick(float deltaTime)
         {
             _energy += _cell.EnergyPerSecond * deltaTime;
 
-            if (_energy < _level.EnergyToSpawn)
-                return;
+            var isReady = _energy >= _level.EnergyToSpawn;
+            if (isReady)
+            {
+                _energy -= _level.EnergyToSpawn;
+                statueView.PlaySpawn();
+            }
 
-            _energy -= _level.EnergyToSpawn;
+            UpdateProgress();
+            return isReady;
+        }
 
-            Debug.Log(
-                $"[Statue] Spawn {HeroId}, level {Level} at {_cell.Position}",
-                this);
+        private void UpdateProgress()
+        {
+            statueView.SetProgress(_energy / _level.EnergyToSpawn);
         }
 
         public override void ReturnToPool()
