@@ -15,9 +15,9 @@ MonoBehaviour:
   id: a_rifle
   levels:
   - HP: 100
-    Damage: 10
+    Damage: 15
     AttackSpeed: 1
-    AttackRange: 11
+    AttackRange: 15
     AttackRows: 3
     MoveSpeed: 1.5
   stages:

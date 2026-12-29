@@ -15,9 +15,9 @@ MonoBehaviour:
   id: a_sword
   levels:
   - HP: 100
-    Damage: 10
+    Damage: 15
     AttackSpeed: 1
-    AttackRange: 2
+    AttackRange: 3
     AttackRows: 0
     MoveSpeed: 1.5
   stages:
@@ -30,3 +30,12 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+  attack:
+    Type: 0
+    ProjectilePrefab:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    ProjectileSpeed: 10

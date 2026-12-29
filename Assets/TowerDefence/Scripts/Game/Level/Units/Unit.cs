@@ -22,27 +22,28 @@ namespace TowerDefence.Scripts.Game.Level.Units
         private AttackConfig _attack;
         private UnitLevel _level;
         private ITarget _target;
-        
+
         private BattleGrid _grid;
         private ProjectilesController _projectiles;
 
         private Vector2Int _cell;
-        
+
         private float _waitTime;
         private float _deathTime;
         private float _attackTime;
+
         private Vector2Int AttackArea => new Vector2Int(
             Mathf.FloorToInt(_level.AttackRange), _level.AttackRows);
-        
+
         protected abstract Vector3 IdlePosition { get; }
-        
+
         public abstract Team Team { get; }
         public Vector2Int Cell => _cell;
         public Vector3 Position => transform.position;
         public Vector3 AimPosition => transform.position + Vector3.up * aimHeight;
-        
+
         public int Health { get; private set; }
-        
+
         public bool IsAlive => Health > 0;
         public bool IsFinished => !IsAlive && _deathTime <= 0f;
 
@@ -68,7 +69,7 @@ namespace TowerDefence.Scripts.Game.Level.Units
 
             if (IsAlive)
             {
-                healthBar.SetProgress((float) Health / _level.HP);
+                healthBar.SetProgress((float)Health / _level.HP);
                 unitView.PlayHit();
                 return;
             }
@@ -92,11 +93,17 @@ namespace TowerDefence.Scripts.Game.Level.Units
             _target = _grid.FindNearest(this);
 
             if (_target == null)
+            {
                 MoveTo(_grid.GetCell(IdlePosition), Vector2Int.zero, deltaTime);
+            }
             else if (CanAttack())
+            {
                 Attack();
+            }
             else
+            {
                 MoveTo(_target.Cell, AttackArea, deltaTime);
+            }
         }
 
         public bool TryEnterGrid(BattleGrid grid, ProjectilesController projectiles)
@@ -175,7 +182,7 @@ namespace TowerDefence.Scripts.Game.Level.Units
         private void OnHit()
         {
             if (!IsAlive || _target == null || !_target.IsAlive) return;
-            
+
             if (_attack.Type == AttackType.Ranged)
                 _projectiles.Launch(_attack, firePoint.position, _target, _level.Damage).Forget();
             else

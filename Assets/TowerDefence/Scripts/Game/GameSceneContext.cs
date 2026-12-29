@@ -70,12 +70,13 @@ namespace TowerDefence.Scripts.Game
             var cameraController = new CameraController(camera);
             
             var projectiles = new ProjectilesController(builder, projectilesRoot);
-
+            var round = new RoundsController();
             var grid = new GridController(builder, cameraController);
             var battleGrid = new BattleGrid();
             var altars = new AltarsController(grid);
-            var heroes = new HeroesController(builder, battleGrid, projectiles, heroesRoot);
-            var round = new RoundsController();
+            var heroes = new HeroesController(builder, battleGrid, 
+                projectiles, heroesRoot);
+           
             var statues = new StatuesController(builder, round, heroes, battleGrid);
             var enemies = new EnemiesController(builder, grid, battleGrid, projectiles, enemiesRoot);
             var wave = new WavesController(round, enemies);

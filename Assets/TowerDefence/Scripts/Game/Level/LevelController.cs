@@ -71,14 +71,16 @@ namespace TowerDefence.Scripts.Game.Level
         public void StartRound()
         {
             if (_isFinished || _isLoading) return;
-            if (!_statuesController.HasStatues && !_heroesController.HasHeroes) return;
+            if (!_statuesController.HasStatues &&
+                !_heroesController.HasHeroes) return;
 
             _rounds.StartRound();
         }
 
         private void OnRoundFinished(int round)
         {
-            if (_isFinished || round < _levelConfig.Rounds.Length) return;
+            if (_isFinished || round <
+                _levelConfig.Rounds.Length) return;
 
             _isFinished = true;
             WinLevel?.Invoke();
@@ -87,7 +89,8 @@ namespace TowerDefence.Scripts.Game.Level
         private void CheckLose()
         {
             if (_isFinished || !_rounds.IsRunning) return;
-            if (_statuesController.HasStatues || _heroesController.HasHeroes) return;
+            if (_statuesController.HasStatues ||
+                _heroesController.HasHeroes) return;
 
             _isFinished = true;
             LoseLevel?.Invoke();
@@ -232,4 +235,4 @@ namespace TowerDefence.Scripts.Game.Level
                 throw new ObjectDisposedException(nameof(LevelController));
         }
     }
-}
+}

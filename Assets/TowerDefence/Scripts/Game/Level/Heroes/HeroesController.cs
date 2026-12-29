@@ -24,14 +24,15 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
         public event Action HeroesLost;
 
         public HeroesController(Builder.Builder builder, 
-            BattleGrid battleGrid, ProjectilesController projectiles,
-            Transform root)
+            BattleGrid battleGrid, 
+            ProjectilesController projectiles, Transform root)
         {
             _builder = builder;
             _battleGrid = battleGrid;
             _root = root;
             _projectiles = projectiles;
         }
+        
 
         public async UniTask Spawn(string id, int level, Vector3 position)
         {
@@ -86,4 +87,4 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
             _heroes.Clear();
         }
     }
-}
+}
