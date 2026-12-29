@@ -30,16 +30,16 @@ namespace TowerDefence.Scripts.Game.Loop
             _lateTickIndex = -1;
         }
 
-        public void Tick(float dt)
+        public void Tick(float deltaTime)
         {
             for (_tickIndex = 0; _tickIndex < _ticks.Count; _tickIndex++)
-                _ticks[_tickIndex].Tick(dt);
+                _ticks[_tickIndex].Tick(deltaTime);
         }
 
-        public void LateTick(float dt)
+        public void LateTick(float deltaTime)
         {
             for (_lateTickIndex = 0; _lateTickIndex < _lateTicks.Count; _lateTickIndex++)
-                _lateTicks[_lateTickIndex].LateTick(dt);
+                _lateTicks[_lateTickIndex].LateTick(deltaTime);
         }
 
         private static void RemoveItem<T>(IList<T> items, T item, ref int currentIndex)

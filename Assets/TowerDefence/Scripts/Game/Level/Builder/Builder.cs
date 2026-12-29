@@ -12,6 +12,7 @@ using TowerDefence.Scripts.Game.Level.Cells;
 using TowerDefence.Scripts.Game.Level.Enemies;
 using TowerDefence.Scripts.Game.Level.Heroes;
 using TowerDefence.Scripts.Game.Level.Obstacles;
+using TowerDefence.Scripts.Game.Level.Projectiles;
 using TowerDefence.Scripts.Game.Level.Statues;
 using TowerDefence.Scripts.Game.Loop;
 using UnityEngine;
@@ -235,6 +236,12 @@ namespace TowerDefence.Scripts.Game.Level.Builder
                 _pool.Return(statue);
                 throw;
             }
+        }
+        
+        public UniTask<Projectile> CreateProjectile(
+            AssetReferenceGameObject prefab, Transform parent)
+        {
+            return _pool.GetAsync<Projectile>(prefab, parent);
         }
 
         public void ReleaseLevelView(BaseLevelView view)

@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Enemies.EnemyCatalogConfig
   items:
   - {fileID: 11400000, guid: 9ada7708109f539429097fef4519285b, type: 2}
+  - {fileID: 11400000, guid: a3bbb67db20b45a45873905ff1a4d584, type: 2}

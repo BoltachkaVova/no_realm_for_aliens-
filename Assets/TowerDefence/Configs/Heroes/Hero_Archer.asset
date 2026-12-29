@@ -17,52 +17,62 @@ MonoBehaviour:
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 12
+    AttackRows: 3
     MoveSpeed: 1.5
   stages:
   - FromLevel: 1
@@ -75,8 +85,17 @@ MonoBehaviour:
     TypeStatue: 0
     Skin: 3
   prefab:
-    m_AssetGUID: 
+    m_AssetGUID: 148130ffa4abd844dbf23d1272b4eb0e
     m_SubObjectName: 
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+  attack:
+    Type: 1
+    ProjectilePrefab:
+      m_AssetGUID: b6178e2eab3b36b4baf344bae27adb9a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 1
+    ProjectileSpeed: 10

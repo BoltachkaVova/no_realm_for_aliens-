@@ -6,6 +6,7 @@ using TowerDefence.Scripts.Game.Level.Base;
 using TowerDefence.Scripts.Game.Level.Enemies;
 using TowerDefence.Scripts.Game.Level.Grid;
 using TowerDefence.Scripts.Game.Level.Heroes;
+using TowerDefence.Scripts.Game.Level.Projectiles;
 using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Level.Statues;
 using TowerDefence.Scripts.Game.Level.Waves;
@@ -24,12 +25,14 @@ namespace TowerDefence.Scripts.Game.Level
         private readonly EnemiesController _enemiesController;
         private readonly WavesController _wavesController;
         private readonly BattleGrid _battleGrid;
+        private readonly ProjectilesController _projectiles;
         private readonly Transform _levelRoot;
 
         private LevelConfig _levelConfig;
         private BaseLevelView _levelView;
 
         private bool _isLoading;
+        private bool _isFinished;
         private bool _disposed;
 
         public event Action LoseLevel;
@@ -45,6 +48,7 @@ namespace TowerDefence.Scripts.Game.Level
             EnemiesController enemiesController,
             WavesController wavesController,
             BattleGrid battleGrid,
+            ProjectilesController projectiles,
             Transform levelRoot)
         {
             _builder = builder;
@@ -56,7 +60,37 @@ namespace TowerDefence.Scripts.Game.Level
             _enemiesController = enemiesController;
             _wavesController = wavesController;
             _battleGrid = battleGrid;
+            _projectiles = projectiles;
             _levelRoot = levelRoot;
+
+            _statuesController.StatuesLost += CheckLose;
+            _heroesController.HeroesLost += CheckLose;
+            _rounds.RoundFinished += OnRoundFinished;
+        }
+
+        public void StartRound()
+        {
+            if (_isFinished || _isLoading) return;
+            if (!_statuesController.HasStatues && !_heroesController.HasHeroes) return;
+
+            _rounds.StartRound();
+        }
+
+        private void OnRoundFinished(int round)
+        {
+            if (_isFinished || round < _levelConfig.Rounds.Length) return;
+
+            _isFinished = true;
+            WinLevel?.Invoke();
+        }
+
+        private void CheckLose()
+        {
+            if (_isFinished || !_rounds.IsRunning) return;
+            if (_statuesController.HasStatues || _heroesController.HasHeroes) return;
+
+            _isFinished = true;
+            LoseLevel?.Invoke();
         }
 
         public async UniTask SetupLevel(LevelConfig levelConfig)
@@ -109,7 +143,9 @@ namespace TowerDefence.Scripts.Game.Level
             _statuesController.Clear();
             _heroesController.Clear();
             _enemiesController.Clear();
+            _projectiles.Clear();
             _rounds.Reset();
+            _isFinished = false;
             
             if (_levelView.CellsRoot == null)
                 throw new InvalidOperationException(
@@ -119,9 +155,14 @@ namespace TowerDefence.Scripts.Game.Level
                 _levelConfig.GridSettings,
                 _levelConfig.ViewSettings.cellsViewSettings,
                 _levelView.CellsRoot);
+
+            var enemySpawnX = _gridController.EnemySpawnX;
             
             _battleGrid.Setup(_levelConfig.BattleField,
-                _gridController.Left, _gridController.EnemySpawnX + 2f);
+                _gridController.Left, enemySpawnX + 2f, 
+                enemySpawnX - 1f);
+            
+            
             _levelView.SetBattleGrid(_battleGrid);
             _wavesController.Setup(_levelConfig.Rounds);
             _altarsController.RecalculateEnergy();
@@ -165,6 +206,7 @@ namespace TowerDefence.Scripts.Game.Level
             _heroesController.Clear();
             _gridController.Clear();
             _enemiesController.Clear();
+            _projectiles.Clear();
 
             if (_levelView != null)
                 _builder.ReleaseLevelView(_levelView);
@@ -190,4 +232,4 @@ namespace TowerDefence.Scripts.Game.Level
                 throw new ObjectDisposedException(nameof(LevelController));
         }
     }
-}
+}

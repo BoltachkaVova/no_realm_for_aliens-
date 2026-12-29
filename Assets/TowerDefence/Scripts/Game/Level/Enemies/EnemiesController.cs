@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Level.Grid;
+using TowerDefence.Scripts.Game.Level.Projectiles;
 using TowerDefence.Scripts.Game.Loop;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ namespace TowerDefence.Scripts.Game.Level.Enemies
         private readonly Builder.Builder _builder;
         private readonly GridController _grid;
         private readonly BattleGrid _battleGrid;
+        private readonly ProjectilesController _projectiles;
+        
         private readonly Transform _root;
         private readonly List<Enemy> _enemies = new List<Enemy>();
 
@@ -20,11 +23,13 @@ namespace TowerDefence.Scripts.Game.Level.Enemies
         public bool HasEnemies => _enemies.Count > 0 || _loading > 0;
 
         public EnemiesController(Builder.Builder builder,
-            GridController grid, BattleGrid battleGrid, Transform root)
+            GridController grid, BattleGrid battleGrid,
+            ProjectilesController projectiles, Transform root)
         {
             _builder = builder;
             _grid = grid;
             _battleGrid = battleGrid;
+            _projectiles = projectiles;
             _root = root;
         }
 
@@ -39,7 +44,7 @@ namespace TowerDefence.Scripts.Game.Level.Enemies
                     _grid.GetEnemySpawnPosition(row, rows),
                     _grid.GetRowPosition(row, rows), _root);
 
-                if (version != _version || !enemy.TryEnterGrid(_battleGrid))
+                if (version != _version || !enemy.TryEnterGrid(_battleGrid, _projectiles))
                 {
                     _builder.Return(enemy);
                     return;

@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Level.Grid;
+using TowerDefence.Scripts.Game.Level.Projectiles;
 using TowerDefence.Scripts.Game.Loop;
 using UnityEngine;
 
@@ -11,30 +13,51 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
         private readonly Builder.Builder _builder;
         private readonly BattleGrid _battleGrid;
         private readonly Transform _root;
+        private readonly ProjectilesController _projectiles;
         private readonly List<Hero> _heroes = new List<Hero>();
 
+        private int _loading;
         private int _version;
 
+        public bool HasHeroes => _heroes.Count > 0 || _loading > 0;
+
+        public event Action HeroesLost;
+
         public HeroesController(Builder.Builder builder, 
-            BattleGrid battleGrid, Transform root)
+            BattleGrid battleGrid, ProjectilesController projectiles,
+            Transform root)
         {
             _builder = builder;
             _battleGrid = battleGrid;
             _root = root;
+            _projectiles = projectiles;
         }
 
         public async UniTask Spawn(string id, int level, Vector3 position)
         {
             var version = _version;
-            var hero = await _builder.CreateHero(id, level, position, _root);
+            _loading++;
 
-            if (version != _version || !hero.TryEnterGrid(_battleGrid))
+            try
             {
-                _builder.Return(hero);
-                return;
-            }
+                var hero = await _builder.CreateHero(id, level, position, _root);
 
-            _heroes.Add(hero);
+                if (version != _version || !hero.TryEnterGrid(_battleGrid, _projectiles))
+                {
+                    _builder.Return(hero);
+                    return;
+                }
+
+                _heroes.Add(hero);
+            }
+            finally
+            {
+                if (version == _version)
+                {
+                    _loading--;
+                    if (!HasHeroes) HeroesLost?.Invoke();
+                }
+            }
         }
 
         public void Tick(float deltaTime)
@@ -47,12 +70,15 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
 
                 _heroes.RemoveAt(i);
                 _builder.Return(hero);
+
+                if (!HasHeroes) HeroesLost?.Invoke();
             }
         }
 
         public void Clear()
         {
             _version++;
+            _loading = 0;
 
             foreach (var hero in _heroes)
                 _builder.Return(hero);
@@ -60,4 +86,4 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
             _heroes.Clear();
         }
     }
-}
+}

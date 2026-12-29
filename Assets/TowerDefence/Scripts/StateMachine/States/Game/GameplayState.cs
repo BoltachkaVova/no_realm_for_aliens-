@@ -68,7 +68,7 @@ namespace TowerDefence.Scripts.StateMachine.States.Game
             if (Keyboard.current.rKey.wasPressedThisFrame)
                 _stateMachine.Enter<LoadGameSceneState>();
 
-            if (Keyboard.current.sKey.wasPressedThisFrame) _rounds?.StartRound();
+            if (Keyboard.current.sKey.wasPressedThisFrame) _levelController.StartRound();
             if (Keyboard.current.fKey.wasPressedThisFrame) _rounds?.FinishRound();
 #endif
             _loop?.Tick(Time.deltaTime);
@@ -134,4 +134,4 @@ namespace TowerDefence.Scripts.StateMachine.States.Game
             }
         }
     }
-}
+}

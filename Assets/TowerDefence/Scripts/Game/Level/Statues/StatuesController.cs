@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Level.Cells;
+using TowerDefence.Scripts.Game.Level.Grid;
 using TowerDefence.Scripts.Game.Level.Heroes;
 using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Loop;
@@ -12,17 +14,26 @@ namespace TowerDefence.Scripts.Game.Level.Statues
         private readonly Builder.Builder _builder;
         private readonly RoundsController _rounds;
         private readonly HeroesController _heroes;
+        private readonly BattleGrid _grid;
         private readonly List<Statue> _statues = new List<Statue>();
 
         private bool _isPlacing;
         private int _version;
 
+        public bool HasStatues => _statues.Count > 0;
+
+        public event Action StatuesLost;
+
         public StatuesController(Builder.Builder builder,
-            RoundsController rounds, HeroesController heroes)
+            RoundsController rounds, HeroesController heroes,
+            BattleGrid grid)
         {
             _builder = builder;
             _rounds = rounds;
             _heroes = heroes;
+            _grid = grid;
+
+            _rounds.RoundFinished += OnRoundFinished;
         }
 
         public async UniTask Place(HeroCell cell, string id, int level)
@@ -42,7 +53,9 @@ namespace TowerDefence.Scripts.Game.Level.Statues
                 }
 
                 cell.SetStatue(statue);
+                statue.EnterGrid(_grid);
                 _statues.Add(statue);
+                statue.Broken += OnStatueBroken;
             }
             finally
             {
@@ -68,13 +81,34 @@ namespace TowerDefence.Scripts.Game.Level.Statues
                         statue.transform.position).Forget();
             }
         }
+        
+        private void OnRoundFinished(int round)
+        {
+            foreach (var statue in _statues)
+                statue.ResetEnergy();
+        }
+
+        private void OnStatueBroken(Statue statue)
+        {
+            _statues.Remove(statue);
+            statue.LeaveCell();
+            Release(statue);
+
+            if (!HasStatues) StatuesLost?.Invoke();
+        }
+
+        private void Release(Statue statue)
+        {
+            statue.Broken -= OnStatueBroken;
+            _builder.Return(statue);
+        }
 
         public void Clear()
         {
             _version++;
 
             foreach (var statue in _statues)
-                _builder.Return(statue);
+                Release(statue);
 
             _statues.Clear();
         }

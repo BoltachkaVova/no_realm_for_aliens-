@@ -1,5 +1,6 @@
 ﻿using System;
 using TowerDefence.Scripts.Game.Configs.Progression;
+using TowerDefence.Scripts.Game.Configs.Units;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -9,20 +10,14 @@ namespace TowerDefence.Scripts.Game.Configs.Enemies
     public class EnemyConfig : ProgressionConfig<EnemyLevel, EnemyStage>
     {
         [SerializeField] private AssetReferenceGameObject prefab;
+        [SerializeField] private AttackConfig attack;
 
+        public AttackConfig Attack => attack;
         public AssetReferenceGameObject Prefab => prefab;
     }
 
     [Serializable]
-    public class EnemyLevel
-    {
-        [Min(1)] public int HP = 100;
-        [Min(1)] public int Damage = 10;
-
-        [Min(0.1f)] public float AttackSpeed = 1f;
-        [Min(0.1f)] public float AttackRange = 1f;
-        [Min(0.1f)] public float MoveSpeed = 1f;
-    }
+    public class EnemyLevel : UnitLevel { }
 
     [Serializable]
     public class EnemyStage : BaseStage

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 527005bf674c4affb35ee88f85f56559, type: 3}
+  m_Name: Enemy_Rifle
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Configs.Enemies.EnemyConfig
+  id: a_rifle
+  levels:
+  - HP: 100
+    Damage: 10
+    AttackSpeed: 1
+    AttackRange: 11
+    AttackRows: 3
+    MoveSpeed: 1.5
+  stages:
+  - FromLevel: 1
+    TypeStatue: 0
+    Skin: default
+  prefab:
+    m_AssetGUID: 872fcabd1531cce4faf1eddf2c786dd3
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  attack:
+    Type: 1
+    ProjectilePrefab:
+      m_AssetGUID: 6afaa8eccd66af348a5961aa2fdbee04
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 1
+    ProjectileSpeed: 10

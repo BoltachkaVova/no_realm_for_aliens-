@@ -14,7 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Default Local Group
   m_GUID: c0c71b34091cb1a43a3ad3d20f6ec8ae
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 6afaa8eccd66af348a5961aa2fdbee04
+    m_Address: Assets/TowerDefence/Prefabs/Game/Projectile/Enemies/Buller_Enemy_Rifle.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6178e2eab3b36b4baf344bae27adb9a
+    m_Address: Assets/TowerDefence/Prefabs/Game/Projectile/Arrow.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 0dd7aac878c8a93408b54a1a66d9b15f, type: 2}
   m_SchemaSet:

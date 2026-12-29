@@ -17,7 +17,8 @@ MonoBehaviour:
   - HP: 100
     Damage: 10
     AttackSpeed: 1
-    AttackRange: 1
+    AttackRange: 2
+    AttackRows: 0
     MoveSpeed: 1.5
   stages:
   - FromLevel: 1

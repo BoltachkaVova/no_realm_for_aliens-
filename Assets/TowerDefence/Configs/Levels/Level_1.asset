@@ -59,7 +59,28 @@ MonoBehaviour:
     - Cells:
       - Type: 2
         BreakPrice: 0
+        AltarId: altar_0
+        AltarLevel: 1
+      - Type: 1
+        BreakPrice: 0
         AltarId: 
+        AltarLevel: 1
+      - Type: 1
+        BreakPrice: 0
+        AltarId: 
+        AltarLevel: 1
+      - Type: 1
+        BreakPrice: 0
+        AltarId: 
+        AltarLevel: 1
+      - Type: 1
+        BreakPrice: 0
+        AltarId: 
+        AltarLevel: 1
+    - Cells:
+      - Type: 2
+        BreakPrice: 0
+        AltarId: altar_0
         AltarLevel: 1
       - Type: 1
         BreakPrice: 0
@@ -119,27 +140,6 @@ MonoBehaviour:
         BreakPrice: 0
         AltarId: 
         AltarLevel: 1
-    - Cells:
-      - Type: 2
-        BreakPrice: 0
-        AltarId: 
-        AltarLevel: 1
-      - Type: 1
-        BreakPrice: 0
-        AltarId: 
-        AltarLevel: 1
-      - Type: 1
-        BreakPrice: 0
-        AltarId: 
-        AltarLevel: 1
-      - Type: 1
-        BreakPrice: 0
-        AltarId: 
-        AltarLevel: 1
-      - Type: 1
-        BreakPrice: 0
-        AltarId: 
-        AltarLevel: 1
   battleField:
     Top: 3.8
     Bottom: -3.85
@@ -157,9 +157,9 @@ MonoBehaviour:
       - EnemyId: a_sword
         Level: 1
         Position: {x: 1, y: 0}
-      - EnemyId: a_sword
+      - EnemyId: a_rifle
         Level: 1
-        Position: {x: 1, y: 2}
-      - EnemyId: a_sword
+        Position: {x: 2, y: 3}
+      - EnemyId: a_rifle
         Level: 1
-        Position: {x: 1, y: 4}
+        Position: {x: 2, y: 1}

@@ -126,6 +126,7 @@ Transform:
   - {fileID: 200040801957682860}
   - {fileID: 1302149822217476621}
   - {fileID: 9158434904946160533}
+  - {fileID: 7466764881601696872}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5048857063535395434
@@ -165,6 +166,8 @@ MonoBehaviour:
     - {fileID: 21300000, guid: d788f6365fad0784885d9780524508c5, type: 3}
     - {fileID: 21300000, guid: 37050ecb3aeeead4a818ddc4e108d9d8, type: 3}
     - {fileID: 21300000, guid: 640ecd6de0c137a4aad22425158c35b7, type: 3}
+  healthBar: {fileID: 3221028722485380499}
+  aimHeight: 0.2
 --- !u!1 &6581383374860800456
 GameObject:
   m_ObjectHideFlags: 0
@@ -510,3 +513,100 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8046519334937286444, guid: 1c17b1b161bd17041a5a87d5ec18adc6, type: 3}
   m_PrefabInstance: {fileID: 1203506418958034105}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6120483759921643057
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8561208678239343004}
+    m_Modifications:
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5181434622074209865, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_Name
+      value: HP-bar
+      objectReference: {fileID: 0}
+    - target: {fileID: 8834115474939842737, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_SortingLayer
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8834115474939842737, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_SortingOrder
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8834115474939842737, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_SortingLayerID
+      value: 189710441
+      objectReference: {fileID: 0}
+    - target: {fileID: 1918968449695151311, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_SortingLayer
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1918968449695151311, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_SortingOrder
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1918968449695151311, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+      propertyPath: m_SortingLayerID
+      value: 189710441
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+--- !u!4 &7466764881601696872 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3706203645018516057, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+  m_PrefabInstance: {fileID: 6120483759921643057}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3221028722485380499 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8665830597853150114, guid: 3f37162e5bad8464d92c8b238c73e976, type: 3}
+  m_PrefabInstance: {fileID: 6120483759921643057}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15cc252ee19946659923bf12715bd5e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerDefence.Scripts.Game.Level.Units.HealthBar

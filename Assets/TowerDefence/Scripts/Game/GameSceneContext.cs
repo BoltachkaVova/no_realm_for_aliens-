@@ -9,6 +9,7 @@ using TowerDefence.Scripts.Game.Level.Builder;
 using TowerDefence.Scripts.Game.Level.Enemies;
 using TowerDefence.Scripts.Game.Level.Grid;
 using TowerDefence.Scripts.Game.Level.Heroes;
+using TowerDefence.Scripts.Game.Level.Projectiles;
 using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Level.Statues;
 using TowerDefence.Scripts.Game.Level.Waves;
@@ -38,6 +39,7 @@ namespace TowerDefence.Scripts.Game
         [SerializeField] private Transform poolRoot;
         [SerializeField] private Transform heroesRoot;
         [SerializeField] private Transform enemiesRoot;
+        [SerializeField] private Transform projectilesRoot;
 
         [Header("Configs")]
         [SerializeField] private PrefabsConfig prefabsConfig;
@@ -66,19 +68,21 @@ namespace TowerDefence.Scripts.Game
                 gameLoop, altarCatalogConfig, statueCatalogConfig,
                 heroCatalogConfig, enemyCatalogConfig);
             var cameraController = new CameraController(camera);
-
+            
+            var projectiles = new ProjectilesController(builder, projectilesRoot);
 
             var grid = new GridController(builder, cameraController);
             var battleGrid = new BattleGrid();
             var altars = new AltarsController(grid);
-            var heroes = new HeroesController(builder, battleGrid, heroesRoot);
+            var heroes = new HeroesController(builder, battleGrid, projectiles, heroesRoot);
             var round = new RoundsController();
-            var statues = new StatuesController(builder, round, heroes);
-            var enemies = new EnemiesController(builder, grid, battleGrid, enemiesRoot);
+            var statues = new StatuesController(builder, round, heroes, battleGrid);
+            var enemies = new EnemiesController(builder, grid, battleGrid, projectiles, enemiesRoot);
             var wave = new WavesController(round, enemies);
 
             var level = new LevelController(builder, grid, altars,
-                statues, round, heroes, enemies, wave, battleGrid, levelRoot);
+                statues, round, heroes, enemies,
+                wave, battleGrid, projectiles, levelRoot);
 
             var input = new InputController(camera, grid);
             var cellInteraction = new CellInteraction(input, statues);
@@ -92,6 +96,7 @@ namespace TowerDefence.Scripts.Game
             gameLoop.Add(statues);
             gameLoop.Add(heroes);
             gameLoop.Add(enemies);
+            gameLoop.Add(projectiles);
             gameLoop.Add(wave);
 
             ui.Bind(this);
