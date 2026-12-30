@@ -1,5 +1,6 @@
 ﻿using System;
 using TowerDefence.Scripts.Game.Level;
+using TowerDefence.Scripts.Game.Level.Boosters;
 using TowerDefence.Scripts.Game.Level.Builder;
 using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Loop;
@@ -17,13 +18,15 @@ namespace TowerDefence.Scripts.Game
         
         public CellInteraction CellInteraction { get; }
         public RoundsController Rounds { get; }
+        public BoostersController Boosters { get; }
 
         private readonly Pool _pool;
         private readonly PopupsLoader _popupsLoader;
 
         public GameSession(LevelController levelController, GameUI gameUI,
             Pool pool, PopupsLoader popupsLoader, GameLoop loop, 
-            CellInteraction cellInteraction, RoundsController rounds)
+            CellInteraction cellInteraction, RoundsController rounds,
+            BoostersController boosters)
         {
             LevelController = levelController;
             GameUI = gameUI;
@@ -32,6 +35,7 @@ namespace TowerDefence.Scripts.Game
             _popupsLoader = popupsLoader;
             CellInteraction = cellInteraction;
             Rounds = rounds;
+            Boosters = boosters;
         }
 
         public void Dispose()

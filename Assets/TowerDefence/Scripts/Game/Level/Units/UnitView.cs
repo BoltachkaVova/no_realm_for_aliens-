@@ -53,11 +53,15 @@ namespace TowerDefence.Scripts.Game.Level.Units
             skeleton.AnimationState.ClearTracks();
             skeleton.Skeleton.SetSkin(skin);
             skeleton.Skeleton.SetToSetupPose();
+            skeleton.UpdateTiming = UpdateTiming.ManualUpdate;
+            
             _current = null;
         }
 
         public void PlayIdle() => Play(IdleAnimation);
         public void PlayWalk() => Play(WalkAnimation);
+        
+        public void Tick(float deltaTime) => skeleton.Update(deltaTime);
 
         private void Play(string animation)
         {

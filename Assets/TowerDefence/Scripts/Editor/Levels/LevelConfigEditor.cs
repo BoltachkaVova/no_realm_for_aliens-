@@ -31,6 +31,7 @@ namespace TowerDefence.Scripts.Editor.Levels
         private AltarCatalogConfig _altarCatalog;
         private RoundsDrawer _rounds;
         private BattleFieldDrawer _battleField;
+        private ExperienceDrawer _experience;
         private Vector2 _scroll;
         private Vector2Int _selectionStart;
         private Vector2Int _selectionEnd;
@@ -48,7 +49,8 @@ namespace TowerDefence.Scripts.Editor.Levels
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
-            DrawPropertiesExcluding(serializedObject, "m_Script", "gridSettings", "battleField", "rounds");
+            DrawPropertiesExcluding(serializedObject, "m_Script", "gridSettings", "battleField", "rounds",
+                "experienceLevels");
             var rows = serializedObject.FindProperty("gridSettings").FindPropertyRelative(nameof(GridSettings.Rows));
 
             if (InspectorSection.Draw("Grid Settings"))
@@ -64,6 +66,12 @@ namespace TowerDefence.Scripts.Editor.Levels
             {
                 _rounds ??= new RoundsDrawer(serializedObject);
                 _rounds.Draw(rows.arraySize);
+            }
+
+            if (InspectorSection.Draw("Experience"))
+            {
+                _experience ??= new ExperienceDrawer(serializedObject);
+                _experience.Draw();
             }
 
             serializedObject.ApplyModifiedProperties();

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Level.Grid;
 using TowerDefence.Scripts.Game.Level.Projectiles;
@@ -13,12 +14,13 @@ namespace TowerDefence.Scripts.Game.Level.Enemies
         private readonly GridController _grid;
         private readonly BattleGrid _battleGrid;
         private readonly ProjectilesController _projectiles;
-        
+
         private readonly Transform _root;
         private readonly List<Enemy> _enemies = new List<Enemy>();
 
         private int _loading;
         private int _version;
+        public event Action<string> EnemyKilled;
 
         public bool HasEnemies => _enemies.Count > 0 || _loading > 0;
 
@@ -67,9 +69,10 @@ namespace TowerDefence.Scripts.Game.Level.Enemies
                 if (!enemy.IsFinished) continue;
 
                 _enemies.RemoveAt(i);
+                EnemyKilled?.Invoke(enemy.Id);
                 _builder.Return(enemy);
             }
-            
+
 #if UNITY_EDITOR
             if (UnityEngine.InputSystem.Keyboard.current.kKey.wasPressedThisFrame)
                 foreach (var enemy in _enemies)

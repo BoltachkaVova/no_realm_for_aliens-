@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Level.Grid;
 using TowerDefence.Scripts.Game.Level.Projectiles;
+using TowerDefence.Scripts.Game.Level.Rounds;
 using TowerDefence.Scripts.Game.Loop;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
     {
         private readonly Builder.Builder _builder;
         private readonly BattleGrid _battleGrid;
+        private readonly RoundsController _rounds;
         private readonly Transform _root;
         private readonly ProjectilesController _projectiles;
         private readonly List<Hero> _heroes = new List<Hero>();
@@ -23,16 +25,19 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
 
         public event Action HeroesLost;
 
-        public HeroesController(Builder.Builder builder, 
-            BattleGrid battleGrid, 
+        public HeroesController(Builder.Builder builder,
+            BattleGrid battleGrid, RoundsController rounds,
             ProjectilesController projectiles, Transform root)
         {
             _builder = builder;
             _battleGrid = battleGrid;
+            _rounds = rounds;
             _root = root;
             _projectiles = projectiles;
+
+            _rounds.RoundFinished += OnRoundFinished;
         }
-        
+
 
         public async UniTask Spawn(string id, int level, Vector3 position)
         {
@@ -61,8 +66,10 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
             }
         }
 
+
         public void Tick(float deltaTime)
         {
+            if (!_rounds.IsRunning) return;
             for (var i = _heroes.Count - 1; i >= 0; i--)
             {
                 var hero = _heroes[i];
@@ -75,6 +82,9 @@ namespace TowerDefence.Scripts.Game.Level.Heroes
                 if (!HasHeroes) HeroesLost?.Invoke();
             }
         }
+
+
+        private void OnRoundFinished(int obj) => Clear();
 
         public void Clear()
         {

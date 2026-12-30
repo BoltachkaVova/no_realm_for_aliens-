@@ -291,6 +291,7 @@ MonoBehaviour:
   prefabsConfig: {fileID: 11400000, guid: e056e15d2a0e09040af3e28dd0a17c60, type: 2}
   popupScenariosConfig: {fileID: 11400000, guid: d91de041dbd2489429b5bd6e4a2fd1d2, type: 2}
   addressablePopupsConfig: {fileID: 11400000, guid: eab7351a0d6192d4080d6f79ede92941, type: 2}
+  experienceConfig: {fileID: 11400000, guid: 174ef0b6e8a29df4ba94d0a1b8a5acb9, type: 2}
   altarCatalogConfig: {fileID: 11400000, guid: 6884cd6019fc89e4b81c3a205c10d0b4, type: 2}
   statueCatalogConfig: {fileID: 11400000, guid: a6d6e071c600534418d4daa9d10aec93, type: 2}
   heroCatalogConfig: {fileID: 11400000, guid: 6d38a3d46ed7c3b4190811c7562b143c, type: 2}

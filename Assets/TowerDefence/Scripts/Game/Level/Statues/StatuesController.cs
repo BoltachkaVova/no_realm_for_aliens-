@@ -20,9 +20,20 @@ namespace TowerDefence.Scripts.Game.Level.Statues
         private bool _isPlacing;
         private int _version;
 
-        public bool HasStatues => _statues.Count > 0;
+        public bool HasStatues
+        {
+            get
+            {
+                foreach (var statue in _statues)
+                    if (statue.IsAlive)
+                        return true;
+
+                return false;
+            }
+        }
 
         public event Action StatuesLost;
+        public event Action<string> StatueUpgraded;
 
         public StatuesController(Builder.Builder builder,
             RoundsController rounds, HeroesController heroes,
@@ -65,10 +76,13 @@ namespace TowerDefence.Scripts.Game.Level.Statues
 
         public void Upgrade(Statue statue)
         {
-            if (_rounds.IsRunning || 
-                statue == null || 
-                !_statues.Contains(statue)) return;
+            if (_rounds.IsRunning ||
+                statue == null ||
+                !_statues.Contains(statue) ||
+                statue.IsMaxLevel) return;
+
             statue.Upgrade();
+            StatueUpgraded?.Invoke(statue.Id);
         }
 
         public void Tick(float deltaTime)
@@ -76,25 +90,23 @@ namespace TowerDefence.Scripts.Game.Level.Statues
             if (!_rounds.IsRunning) return;
             foreach (var statue in _statues)
             {
+                if (!statue.IsAlive) continue;
                 if (statue.Tick(deltaTime))
-                    _heroes.Spawn(statue.HeroId, statue.Level, 
+                    _heroes.Spawn(statue.HeroId, statue.Level,
                         statue.transform.position).Forget();
             }
         }
-        
+
         private void OnRoundFinished(int round)
         {
             foreach (var statue in _statues)
-                statue.ResetEnergy();
+                statue.Restore();
         }
 
         private void OnStatueBroken(Statue statue)
         {
-            _statues.Remove(statue);
-            statue.LeaveCell();
-            Release(statue);
-
-            if (!HasStatues) StatuesLost?.Invoke();
+            if (!HasStatues)
+                StatuesLost?.Invoke();
         }
 
         private void Release(Statue statue)

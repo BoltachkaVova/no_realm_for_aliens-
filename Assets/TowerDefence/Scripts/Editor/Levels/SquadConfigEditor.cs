@@ -21,7 +21,8 @@ namespace TowerDefence.Scripts.Editor.Levels
             _grid ??= new EnemiesGridDrawer(serializedObject);
 
             var enemies = serializedObject.FindProperty(nameof(SquadConfig.Enemies));
-            EditorGUILayout.LabelField($"Enemies: {enemies.arraySize}", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField($"Enemies: {enemies.arraySize}  \u00b7  {_grid.GetPower(enemies)}",
+                EditorStyles.boldLabel);
             for (int i = 0; i < enemies.arraySize; i++)
             {
                 var position = enemies.GetArrayElementAtIndex(i)

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using TowerDefence.Scripts.Editor.Units;
 using TowerDefence.Scripts.Game.Configs.Levels;
 using UnityEditor;
 using UnityEngine;
@@ -57,7 +58,7 @@ namespace TowerDefence.Scripts.Editor.Levels
             EditorGUILayout.LabelField(GetSummary(waves), EditorStyles.miniLabel);
 
             int wavesCount = waves.arraySize;
-            int wave = DrawTabs(waves, _wave, "Wave", GetPause, out bool isWaveAdded);
+            int wave = DrawTabs(waves, _wave, "Wave", GetWaveInfo, out bool isWaveAdded);
             if (wave != _wave || wavesCount != waves.arraySize)
             {
                 _wave = wave;
@@ -147,10 +148,13 @@ namespace TowerDefence.Scripts.Editor.Levels
                 new GUIContent(GetDelayLabel(waitForClear.boolValue)));
             EditorGUILayout.PropertyField(interval, new GUIContent("Column Interval, sec"));
 
+            var enemies = wave.FindPropertyRelative(nameof(WaveSettings.Enemies));
+            EditorGUILayout.LabelField($"Enemies: {enemies.arraySize}  ·  {_grid.GetPower(enemies)}",
+                EditorStyles.boldLabel);
+
             var rows = wave.FindPropertyRelative(nameof(WaveSettings.Rows));
             int current = rows.intValue > 0 ? rows.intValue : rowsCount;
-            int result = _grid.Draw(wave.FindPropertyRelative(nameof(WaveSettings.Enemies)),
-                current, interval.floatValue);
+            int result = _grid.Draw(enemies, current, interval.floatValue);
             if (result != current)
                 rows.intValue = result;
         }
@@ -161,6 +165,12 @@ namespace TowerDefence.Scripts.Editor.Levels
             return _wave == 0 ? "Delay After Start, sec" : "Delay After Previous Start, sec";
         }
 
+        private string GetWaveInfo(SerializedProperty wave)
+        {
+            var power = _grid.GetPower(wave.FindPropertyRelative(nameof(WaveSettings.Enemies)));
+            return $"{GetPause(wave)}\nPower {power.Value:0}";
+        }
+
         private static string GetPause(SerializedProperty wave)
         {
             float delay = wave.FindPropertyRelative(nameof(WaveSettings.Delay)).floatValue;
@@ -168,13 +178,18 @@ namespace TowerDefence.Scripts.Editor.Levels
             return isWaiting ? $" (clear +{delay:0.##}s)" : $" (+{delay:0.##}s)";
         }
 
-        private static string GetSummary(SerializedProperty waves)
+        private string GetSummary(SerializedProperty waves)
         {
             int count = 0;
+            var power = new UnitPower();
             for (int i = 0; i < waves.arraySize; i++)
-                count += waves.GetArrayElementAtIndex(i).FindPropertyRelative(nameof(WaveSettings.Enemies)).arraySize;
+            {
+                var enemies = waves.GetArrayElementAtIndex(i).FindPropertyRelative(nameof(WaveSettings.Enemies));
+                count += enemies.arraySize;
+                power += _grid.GetPower(enemies);
+            }
 
-            return $"Waves: {waves.arraySize}  ·  Enemies: {count}";
+            return $"Waves: {waves.arraySize}  ·  Enemies: {count}  ·  {power}";
         }
 
         private static void ResetWave(SerializedProperty wave, int index)

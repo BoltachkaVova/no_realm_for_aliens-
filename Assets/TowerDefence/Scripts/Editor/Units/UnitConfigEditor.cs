@@ -29,12 +29,16 @@ namespace TowerDefence.Scripts.Editor.Units
         private const int AreaMargin = 1;
         private const string SkinField = "Skin";
 
+        private static readonly Column PowerColumn = new Column(null, "Power",
+            "Square root of DPS x HP, and growth from the previous level", 1.6f);
+
         private static readonly Column[] UnitColumns =
         {
             new Column(nameof(UnitLevel.HP), "HP", "Health"),
             new Column(nameof(UnitLevel.Damage), "Damage", "Damage per hit"),
             new Column(nameof(UnitLevel.AttackSpeed), "Speed", "Attacks per second"),
             new Column(null, "DPS", "Damage per second: Damage x Speed"),
+            PowerColumn,
             new Column(nameof(UnitLevel.AttackRange), "Range", "Attack distance to the side, in cells"),
             new Column(nameof(UnitLevel.AttackRows), "Rows", "Attack distance up and down, in cells"),
             new Column(nameof(UnitLevel.MoveSpeed), "Move", "Move speed, units per second")
@@ -76,6 +80,7 @@ namespace TowerDefence.Scripts.Editor.Units
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Levels", EditorStyles.boldLabel);
             DrawLevels();
+            DrawWeakLevels("Power", GetPowerValue);
 
             if (Levels.arraySize > 0 && InspectorSection.Draw("Attack Area"))
                 DrawAttackArea();
@@ -143,12 +148,19 @@ namespace TowerDefence.Scripts.Editor.Units
             }
         }
 
-        protected override string GetComputedValue(SerializedProperty level)
+        protected override string GetComputedValue(Column column, int index)
         {
-            float damage = level.FindPropertyRelative(nameof(UnitLevel.Damage)).intValue;
-            float speed = level.FindPropertyRelative(nameof(UnitLevel.AttackSpeed)).floatValue;
-            return (damage * speed).ToString("0.#");
+            return column == PowerColumn
+                ? FormatGrowth(index, GetPowerValue)
+                : GetPower(index).Dps.ToString("0.#");
         }
+
+        private float GetPowerValue(int index) => GetPower(index).Value;
+
+        private UnitPower GetPower(int index) => new UnitPower(
+            GetLevelField(index, nameof(UnitLevel.HP)).intValue,
+            GetLevelField(index, nameof(UnitLevel.Damage)).intValue *
+            GetLevelField(index, nameof(UnitLevel.AttackSpeed)).floatValue);
 
         protected override void SetDefaults(SerializedProperty level)
         {

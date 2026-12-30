@@ -39,7 +39,7 @@ namespace TowerDefence.Scripts.Editor.Progression
         protected abstract void SetDefaults(SerializedProperty level);
         protected abstract void DrawStage(Rect rect, SerializedProperty stage);
         protected virtual void SetStageDefaults(SerializedProperty stage) { }
-        protected virtual string GetComputedValue(SerializedProperty level) => string.Empty;
+        protected virtual string GetComputedValue(Column column, int index) => string.Empty;
 
         protected void DrawLevels()
         {
@@ -59,7 +59,7 @@ namespace TowerDefence.Scripts.Editor.Progression
 
                 var item = Levels.GetArrayElementAtIndex(level);
                 for (int i = 0; i < Columns.Length; i++)
-                    DrawValue(GetCell(row, i), item, Columns[i]);
+                    DrawValue(GetCell(row, i), item, level, Columns[i]);
             }
 
             EditorGUILayout.BeginHorizontal();
@@ -72,6 +72,27 @@ namespace TowerDefence.Scripts.Editor.Progression
                     Levels.arraySize--;
             }
             EditorGUILayout.EndHorizontal();
+        }
+
+        protected void DrawWeakLevels(string title, Func<int, float> getPower)
+        {
+            var weak = Enumerable.Range(1, Mathf.Max(0, Levels.arraySize - 1))
+                .Where(index => getPower(index) <= getPower(index - 1))
+                .Select(index => index + 1)
+                .ToArray();
+
+            if (weak.Length > 0)
+                EditorGUILayout.HelpBox($"{title} does not grow at levels: {string.Join(", ", weak)}",
+                    MessageType.Warning);
+        }
+
+        protected static string FormatGrowth(int index, Func<int, float> getPower)
+        {
+            float value = getPower(index);
+            float previous = index == 0 ? 0f : getPower(index - 1);
+            if (previous <= 0f) return value.ToString("0");
+
+            return $"{value:0} ({(value / previous - 1f) * 100f:+0;-0;0}%)";
         }
 
         private void DrawHeader(Rect rect, Column column)
@@ -122,14 +143,14 @@ namespace TowerDefence.Scripts.Editor.Progression
             }
         }
 
-        private void DrawValue(Rect rect, SerializedProperty level, Column column)
+        private void DrawValue(Rect rect, SerializedProperty level, int index, Column column)
         {
             rect.y += 2f;
             rect.height -= 4f;
 
             if (column.Field == null)
             {
-                GUI.Label(rect, GetComputedValue(level), EditorStyles.centeredGreyMiniLabel);
+                GUI.Label(rect, GetComputedValue(column, index), EditorStyles.centeredGreyMiniLabel);
                 return;
             }
 
@@ -288,8 +309,10 @@ namespace TowerDefence.Scripts.Editor.Progression
 
         private Rect GetCell(Rect row, int column)
         {
-            float width = (row.width - LevelWidth) / Columns.Length;
-            return new Rect(row.x + LevelWidth + width * column, row.y, width - 2f, row.height);
+            float width = (row.width - LevelWidth) / Columns.Sum(item => item.Weight);
+            float offset = Columns.Take(column).Sum(item => item.Weight) * width;
+            return new Rect(row.x + LevelWidth + offset, row.y,
+                Columns[column].Weight * width - 2f, row.height);
         }
 
         private static GUIStyle GetLevelStyle() =>
@@ -300,12 +323,14 @@ namespace TowerDefence.Scripts.Editor.Progression
             public readonly string Field;
             public readonly string Title;
             public readonly string Tooltip;
+            public readonly float Weight;
 
-            public Column(string field, string title, string tooltip)
+            public Column(string field, string title, string tooltip, float weight = 1f)
             {
                 Field = field;
                 Title = title;
                 Tooltip = tooltip;
+                Weight = weight;
             }
         }
     }

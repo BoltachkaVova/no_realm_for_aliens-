@@ -81,6 +81,8 @@ namespace TowerDefence.Scripts.Game.Level.Units
 
         public void Tick(float deltaTime)
         {
+            unitView.Tick(deltaTime);
+            
             if (!IsAlive)
             {
                 _deathTime -= deltaTime;
@@ -212,6 +214,7 @@ namespace TowerDefence.Scripts.Game.Level.Units
 
         public override void ReturnToPool()
         {
+            LeaveGrid();
             unitView.Unsubscribe();
             base.ReturnToPool();
         }

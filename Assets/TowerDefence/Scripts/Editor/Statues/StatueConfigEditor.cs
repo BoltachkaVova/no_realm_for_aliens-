@@ -1,5 +1,7 @@
 using System.Linq;
+using TowerDefence.Scripts.Editor.Previews;
 using TowerDefence.Scripts.Editor.Progression;
+using TowerDefence.Scripts.Editor.Units;
 using TowerDefence.Scripts.Game.Configs.Heroes;
 using TowerDefence.Scripts.Game.Configs.Statues;
 using UnityEditor;
@@ -11,11 +13,21 @@ namespace TowerDefence.Scripts.Editor.Statues
     public class StatueConfigEditor : ProgressionConfigEditor
     {
         private const float PreviewSize = 64f;
+        private const float DefaultEnergy = 25f;
+        private const string EnergyKey = "TowerDefence.StatueConfig.TestEnergy";
+
+        private static readonly Column HeroesColumn = new Column(null, "Heroes/min",
+            "Heroes spawned per minute with the test energy");
+
+        private static readonly Column PowerColumn = new Column(null, "Power/min",
+            "Heroes per minute x hero power, and growth from the previous level", 1.6f);
 
         private static readonly Column[] StatueColumns =
         {
             new Column(nameof(StatueLevel.HP), "HP", "Health"),
-            new Column(nameof(StatueLevel.EnergyToSpawn), "Energy", "Energy needed to spawn one hero")
+            new Column(nameof(StatueLevel.EnergyToSpawn), "Energy", "Energy needed to spawn one hero"),
+            HeroesColumn,
+            PowerColumn
         };
 
         private static readonly Color PreviewColor = new Color(.5f, .5f, .5f, .18f);
@@ -25,6 +37,8 @@ namespace TowerDefence.Scripts.Editor.Statues
         private SerializedProperty _heroId;
         private HeroConfig[] _heroes;
         private string[] _heroIds;
+        private HeroConfig _hero;
+        private float _energy;
 
         protected override Column[] Columns => StatueColumns;
         protected override float StageHeight => PreviewSize + 4f;
@@ -43,6 +57,7 @@ namespace TowerDefence.Scripts.Editor.Statues
                 .SelectMany(catalog => catalog.Items)
                 .Where(hero => hero != null && !string.IsNullOrEmpty(hero.ID))
                 .ToArray();
+            _energy = EditorPrefs.GetFloat(EnergyKey, DefaultEnergy);
             _heroIds = _heroes.Select(hero => hero.ID).Distinct().ToArray();
         }
 
@@ -53,10 +68,14 @@ namespace TowerDefence.Scripts.Editor.Statues
             EditorGUILayout.PropertyField(_id);
             EditorGUILayout.PropertyField(_prefab);
             DrawPopup(EditorGUILayout.GetControlRect(), "Hero", _heroId, _heroIds);
+            _hero = _heroes.FirstOrDefault(item => item != null && item.ID == _heroId.stringValue);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Levels", EditorStyles.boldLabel);
+            DrawTestEnergy();
             DrawLevels();
+            if (_hero != null && _energy > 0f)
+                DrawWeakLevels("Power/min", GetPowerPerMinute);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Stages", EditorStyles.boldLabel);
@@ -64,6 +83,35 @@ namespace TowerDefence.Scripts.Editor.Statues
             DrawProblem();
 
             serializedObject.ApplyModifiedProperties();
+        }
+
+        private void DrawTestEnergy()
+        {
+            EditorGUI.BeginChangeCheck();
+            _energy = Mathf.Max(0f, EditorGUILayout.FloatField(new GUIContent("Test Energy/sec",
+                "Energy the statue cell gets from altars. Only for this table, not saved to the config"), _energy));
+            if (EditorGUI.EndChangeCheck())
+                EditorPrefs.SetFloat(EnergyKey, _energy);
+        }
+
+        protected override string GetComputedValue(Column column, int index)
+        {
+            if (column == HeroesColumn) return GetHeroesPerMinute(index).ToString("0.#");
+            if (_hero == null || index >= _hero.MaxLevel) return "-";
+
+            return FormatGrowth(index, GetPowerPerMinute);
+        }
+
+        private float GetHeroesPerMinute(int index)
+        {
+            float cost = GetLevelField(index, nameof(StatueLevel.EnergyToSpawn)).floatValue;
+            return cost > 0f ? _energy * 60f / cost : 0f;
+        }
+
+        private float GetPowerPerMinute(int index)
+        {
+            if (_hero == null || index >= _hero.MaxLevel) return 0f;
+            return GetHeroesPerMinute(index) * UnitPower.Get(_hero.GetLevel(index + 1)).Value;
         }
 
         protected override void SetDefaults(SerializedProperty level)
@@ -77,7 +125,8 @@ namespace TowerDefence.Scripts.Editor.Statues
         {
             var view = stage.FindPropertyRelative(nameof(StatueStage.View));
             var preview = new Rect(rect.x, rect.y, PreviewSize, PreviewSize);
-            DrawPreview(preview, view.objectReferenceValue as Sprite);
+            EditorGUI.DrawRect(preview, PreviewColor);
+            SpriteIcon.Draw(preview, view.objectReferenceValue as Sprite);
 
             float height = RowHeight - 4f;
             var line = Rect.MinMaxRect(preview.xMax + 8f, rect.y, rect.xMax, rect.y + height);
@@ -104,29 +153,13 @@ namespace TowerDefence.Scripts.Editor.Statues
                     return $"Stage {i + 1} has no view";
             }
 
-            var hero = _heroes.FirstOrDefault(item => item.ID == _heroId.stringValue);
-            if (hero == null)
+            if (_hero == null)
                 return $"Hero \"{_heroId.stringValue}\" is not in the hero catalog";
 
-            return hero.MaxLevel < Levels.arraySize
-                ? $"{hero.name} has {hero.MaxLevel} levels, the statue has {Levels.arraySize}: " +
+            return _hero.MaxLevel < Levels.arraySize
+                ? $"{_hero.name} has {_hero.MaxLevel} levels, the statue has {Levels.arraySize}: " +
                   "the hero cannot spawn from higher levels"
                 : null;
-        }
-
-        private static void DrawPreview(Rect rect, Sprite sprite)
-        {
-            EditorGUI.DrawRect(rect, PreviewColor);
-            if (sprite == null) return;
-
-            var texture = sprite.texture;
-            var source = sprite.rect;
-            float scale = Mathf.Min(rect.width / source.width, rect.height / source.height);
-            var size = new Vector2(source.width, source.height) * scale;
-            var area = new Rect(rect.center - size * 0.5f, size);
-            GUI.DrawTextureWithTexCoords(area, texture, new Rect(
-                source.x / texture.width, source.y / texture.height,
-                source.width / texture.width, source.height / texture.height));
         }
     }
 }

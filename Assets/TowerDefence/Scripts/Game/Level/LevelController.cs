@@ -3,7 +3,9 @@ using Cysharp.Threading.Tasks;
 using TowerDefence.Scripts.Game.Configs.Levels;
 using TowerDefence.Scripts.Game.Level.Altars;
 using TowerDefence.Scripts.Game.Level.Base;
+using TowerDefence.Scripts.Game.Level.Boosters;
 using TowerDefence.Scripts.Game.Level.Enemies;
+using TowerDefence.Scripts.Game.Level.Experience;
 using TowerDefence.Scripts.Game.Level.Grid;
 using TowerDefence.Scripts.Game.Level.Heroes;
 using TowerDefence.Scripts.Game.Level.Projectiles;
@@ -26,6 +28,8 @@ namespace TowerDefence.Scripts.Game.Level
         private readonly WavesController _wavesController;
         private readonly BattleGrid _battleGrid;
         private readonly ProjectilesController _projectiles;
+        private readonly ExperienceController _experience;
+        private readonly BoostersController _boosters;
         private readonly Transform _levelRoot;
 
         private LevelConfig _levelConfig;
@@ -49,6 +53,8 @@ namespace TowerDefence.Scripts.Game.Level
             WavesController wavesController,
             BattleGrid battleGrid,
             ProjectilesController projectiles,
+            ExperienceController experience,
+            BoostersController boosters,
             Transform levelRoot)
         {
             _builder = builder;
@@ -61,6 +67,8 @@ namespace TowerDefence.Scripts.Game.Level
             _wavesController = wavesController;
             _battleGrid = battleGrid;
             _projectiles = projectiles;
+            _experience = experience;
+            _boosters = boosters;
             _levelRoot = levelRoot;
 
             _statuesController.StatuesLost += CheckLose;
@@ -71,18 +79,24 @@ namespace TowerDefence.Scripts.Game.Level
         public void StartRound()
         {
             if (_isFinished || _isLoading) return;
-            if (!_statuesController.HasStatues &&
-                !_heroesController.HasHeroes) return;
+            if (!_statuesController.HasStatues) return;
 
             _rounds.StartRound();
         }
 
         private void OnRoundFinished(int round)
         {
-            if (_isFinished || round <
-                _levelConfig.Rounds.Length) return;
+            if (_isFinished) return;
+
+            if (round < _levelConfig.Rounds.Length)
+            {
+                _projectiles.Clear();
+                return;
+            }
 
             _isFinished = true;
+            _projectiles.Stop();
+            _boosters.Reset();
             WinLevel?.Invoke();
         }
 
@@ -93,6 +107,8 @@ namespace TowerDefence.Scripts.Game.Level
                 _heroesController.HasHeroes) return;
 
             _isFinished = true;
+            _projectiles.Stop();
+            _boosters.Reset();
             LoseLevel?.Invoke();
         }
 
@@ -149,7 +165,7 @@ namespace TowerDefence.Scripts.Game.Level
             _projectiles.Clear();
             _rounds.Reset();
             _isFinished = false;
-            
+
             if (_levelView.CellsRoot == null)
                 throw new InvalidOperationException(
                     $"CellsRoot is missing in {_levelView.name}");
@@ -160,14 +176,17 @@ namespace TowerDefence.Scripts.Game.Level
                 _levelView.CellsRoot);
 
             var enemySpawnX = _gridController.EnemySpawnX;
-            
+
             _battleGrid.Setup(_levelConfig.BattleField,
-                _gridController.Left, enemySpawnX + 2f, 
+                _gridController.Left, enemySpawnX + 2f,
                 enemySpawnX - 1f);
-            
-            
+
+
             _levelView.SetBattleGrid(_battleGrid);
             _wavesController.Setup(_levelConfig.Rounds);
+            _boosters.Reset();
+            _experience.Setup(_levelConfig.ExperienceLevels);
+            
             _altarsController.RecalculateEnergy();
         }
 
@@ -228,7 +247,7 @@ namespace TowerDefence.Scripts.Game.Level
             if (!_isLoading)
                 ClearLevel();
         }
-        
+
         private void ThrowIfDisposed()
         {
             if (_disposed)

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using TowerDefence.Scripts.Editor.Units;
 using TowerDefence.Scripts.Game.Configs.Enemies;
 using TowerDefence.Scripts.Game.Configs.Levels;
 using UnityEditor;
@@ -55,6 +56,21 @@ namespace TowerDefence.Scripts.Editor.Levels
             _target = target;
             _catalog = FindAssets<EnemyCatalogConfig>().FirstOrDefault();
             RefreshSquads();
+        }
+
+        public UnitPower GetPower(SerializedProperty enemies)
+        {
+            var power = new UnitPower();
+            for (int i = 0; i < enemies.arraySize; i++)
+            {
+                var item = enemies.GetArrayElementAtIndex(i);
+                var enemy = FindEnemy(item.FindPropertyRelative(nameof(EnemySpawnSettings.EnemyId)).stringValue);
+                int level = item.FindPropertyRelative(nameof(EnemySpawnSettings.Level)).intValue;
+                if (enemy != null && level >= 1 && level <= enemy.MaxLevel)
+                    power += UnitPower.Get(enemy.GetLevel(level));
+            }
+
+            return power;
         }
 
         public int Draw(SerializedProperty enemies, int rowsCount, float? columnInterval = null)

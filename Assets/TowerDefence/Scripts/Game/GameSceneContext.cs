@@ -1,12 +1,15 @@
 ﻿using TowerDefence.Scripts.Game.Configs;
 using TowerDefence.Scripts.Game.Configs.Altar;
 using TowerDefence.Scripts.Game.Configs.Enemies;
+using TowerDefence.Scripts.Game.Configs.Experience;
 using TowerDefence.Scripts.Game.Configs.Heroes;
 using TowerDefence.Scripts.Game.Configs.Statues;
 using TowerDefence.Scripts.Game.Level;
 using TowerDefence.Scripts.Game.Level.Altars;
+using TowerDefence.Scripts.Game.Level.Boosters;
 using TowerDefence.Scripts.Game.Level.Builder;
 using TowerDefence.Scripts.Game.Level.Enemies;
+using TowerDefence.Scripts.Game.Level.Experience;
 using TowerDefence.Scripts.Game.Level.Grid;
 using TowerDefence.Scripts.Game.Level.Heroes;
 using TowerDefence.Scripts.Game.Level.Projectiles;
@@ -34,20 +37,18 @@ namespace TowerDefence.Scripts.Game
         [SerializeField] private ResultWindow resultWindow;
         [SerializeField] private SettingsPopup settingsPopup;
 
-        [Header("Parents")] 
-        [SerializeField] private Transform levelRoot;
+        [Header("Parents")] [SerializeField] private Transform levelRoot;
         [SerializeField] private Transform poolRoot;
         [SerializeField] private Transform heroesRoot;
         [SerializeField] private Transform enemiesRoot;
         [SerializeField] private Transform projectilesRoot;
 
-        [Header("Configs")]
-        [SerializeField] private PrefabsConfig prefabsConfig;
+        [Header("Configs")] [SerializeField] private PrefabsConfig prefabsConfig;
         [SerializeField] private PopupScenariosConfig popupScenariosConfig;
         [SerializeField] private AddressablePopupsConfig addressablePopupsConfig;
+        [SerializeField] private ExperienceConfig experienceConfig;
 
-        [Header("Catalogs")] 
-        [SerializeField] private AltarCatalogConfig altarCatalogConfig;
+        [Header("Catalogs")] [SerializeField] private AltarCatalogConfig altarCatalogConfig;
         [SerializeField] private StatueCatalogConfig statueCatalogConfig;
         [SerializeField] private HeroCatalogConfig heroCatalogConfig;
         [SerializeField] private EnemyCatalogConfig enemyCatalogConfig;
@@ -63,35 +64,41 @@ namespace TowerDefence.Scripts.Game
             var camera = Camera.main;
             var pool = new Pool(poolRoot);
             var gameLoop = new GameLoop();
+            var cameraController = new CameraController(camera);
+            var round = new RoundsController();
+
 
             var builder = new Builder(pool, prefabsConfig,
-                gameLoop, altarCatalogConfig, statueCatalogConfig,
+                altarCatalogConfig, statueCatalogConfig,
                 heroCatalogConfig, enemyCatalogConfig);
-            var cameraController = new CameraController(camera);
-            
+
             var projectiles = new ProjectilesController(builder, projectilesRoot);
-            var round = new RoundsController();
             var grid = new GridController(builder, cameraController);
             var battleGrid = new BattleGrid();
             var altars = new AltarsController(grid);
-            var heroes = new HeroesController(builder, battleGrid, 
+            var heroes = new HeroesController(builder, battleGrid, round,
                 projectiles, heroesRoot);
-           
+
+            var input = new InputController(camera, grid);
+
             var statues = new StatuesController(builder, round, heroes, battleGrid);
             var enemies = new EnemiesController(builder, grid, battleGrid, projectiles, enemiesRoot);
             var wave = new WavesController(round, enemies);
 
-            var level = new LevelController(builder, grid, altars,
-                statues, round, heroes, enemies,
-                wave, battleGrid, projectiles, levelRoot);
+            var experience = new ExperienceController(experienceConfig, enemies);
 
-            var input = new InputController(camera, grid);
+            var boosters = new BoostersController(experience, pauseService);
+
+            var level = new LevelController(builder, grid, altars,
+                statues, round, heroes, enemies, wave, battleGrid,
+                projectiles, experience, boosters,
+                levelRoot);
+
             var cellInteraction = new CellInteraction(input, statues);
 
             var popupsLoader = new PopupsLoader(addressablePopupsConfig);
             var ui = new GameUI(popupsLoader, audioService,
                 hapticsService, popupScenariosConfig, pauseService);
-
 
             gameLoop.Add(input);
             gameLoop.Add(statues);
@@ -103,7 +110,7 @@ namespace TowerDefence.Scripts.Game
             ui.Bind(this);
 
             return new GameSession(level, ui, pool,
-                popupsLoader, gameLoop, cellInteraction, round);
+                popupsLoader, gameLoop, cellInteraction, round, boosters);
         }
     }
 }

@@ -25,6 +25,7 @@ namespace TowerDefence.Scripts.Game.Level.Statues
 
         public int Level { get; private set; }
 
+        public string Id { get; private set; }
         public string HeroId => _config.HeroId;
         public bool IsMaxLevel => _config.IsMaxLevel(Level);
 
@@ -42,6 +43,7 @@ namespace TowerDefence.Scripts.Game.Level.Statues
         {
             _config = config;
             _cell = cell;
+            Id = config.ID;
 
             _energy = 0f;
 
@@ -74,9 +76,15 @@ namespace TowerDefence.Scripts.Game.Level.Statues
             SetLevel(Level + 1);
         }
 
-        public void ResetEnergy()
+        public void Restore()
         {
+            if (!IsAlive) _grid.Add(this);
+
+            Health = _level.HP;
             _energy = 0f;
+
+            gameObject.SetActive(true);
+            healthBar.ResetBar();
             statueView.AnimateProgress(0f);
         }
 
@@ -117,10 +125,9 @@ namespace TowerDefence.Scripts.Game.Level.Statues
             if (IsAlive) return;
 
             _grid.Remove(this);
+            gameObject.SetActive(false);
             Broken?.Invoke(this);
         }
-
-        public void LeaveCell() => _cell.SetStatue(null);
 
         public override void ReturnToPool()
         {

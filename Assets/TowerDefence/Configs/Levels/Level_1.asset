@@ -163,3 +163,19 @@ MonoBehaviour:
       - EnemyId: a_rifle
         Level: 1
         Position: {x: 2, y: 1}
+  - Waves:
+    - WaitForClear: 0
+      Delay: 0
+      ColumnInterval: 1.2
+      Rows: 5
+      Enemies:
+      - EnemyId: a_sword
+        Level: 1
+        Position: {x: 0, y: 2}
+      - EnemyId: a_rifle
+        Level: 1
+        Position: {x: 1, y: 3}
+      - EnemyId: a_rifle
+        Level: 1
+        Position: {x: 1, y: 1}
+  experienceLevels: 1e0000003c000000

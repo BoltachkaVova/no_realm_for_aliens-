@@ -11,7 +11,9 @@ namespace TowerDefence.Scripts.Game.Configs.Levels
         [SerializeField] private GridSettings gridSettings = new GridSettings();
         [SerializeField] private BattleFieldSettings battleField = new BattleFieldSettings();
         [SerializeField] private RoundSettings[] rounds;
+        [SerializeField, Min(1)] private int[] experienceLevels = { 30, 40 };
 
+        public int[] ExperienceLevels => experienceLevels;
         public LevelViewSettings ViewSettings => levelViewSettings;
         public GridSettings GridSettings => gridSettings;
         public BattleFieldSettings BattleField => battleField;

@@ -25,8 +25,7 @@ namespace TowerDefence.Scripts.Game.Level.Builder
     {
         private readonly Pool _pool;
         private readonly PrefabsConfig _prefabsConfig;
-
-        private readonly GameLoop _gameLoop;
+        
         private readonly AltarCatalogConfig _altarCatalog;
         private readonly StatueCatalogConfig _statueCatalog;
         private readonly HeroCatalogConfig _heroCatalog;
@@ -34,7 +33,6 @@ namespace TowerDefence.Scripts.Game.Level.Builder
 
         public Builder(Pool pool,
             PrefabsConfig prefabsConfig,
-            GameLoop gameLoop,
             AltarCatalogConfig altarCatalog,
             StatueCatalogConfig statueCatalog,
             HeroCatalogConfig heroCatalog,
@@ -42,7 +40,6 @@ namespace TowerDefence.Scripts.Game.Level.Builder
         {
             _pool = pool;
             _prefabsConfig = prefabsConfig;
-            _gameLoop = gameLoop;
             _altarCatalog = altarCatalog;
             _statueCatalog = statueCatalog;
             _heroCatalog = heroCatalog;
